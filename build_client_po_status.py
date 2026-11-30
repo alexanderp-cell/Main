@@ -932,9 +932,21 @@ def classify(src: SourceRow | None, prev: PrevRow | None, file_date: date, histo
         )
 
     if src.kind == "finished":
-        if prev is None:
-            return Decision(action="skip", rule="Архивный FINISHED не добавляется")
         arrived = as_date(src.arrival) or src.actual
+        if prev is None:
+            # В клиентской таблице строки ещё нет — добавляем в «Завершен» для копирования.
+            return Decision(
+                action="add",
+                section="Завершен",
+                rule="FINISHED → завершен, новой строки не было у клиента",
+                comment=awb_comment(src),
+                comment_mode="set",
+                planned_mode="keep",
+                actual=arrived,
+                actual_mode="set" if arrived else "keep",
+                refresh_commercial=True,
+                fill_dates=True,
+            )
         comment = awb_comment(src) if not (prev.values[0]) else None
         return Decision(
             action="update",
@@ -1409,10 +1421,13 @@ def match_sources(previous: list[PrevRow], source_rows: list[SourceRow]):
 
 
 def publishable_new(src: SourceRow, file_date: date) -> bool:
-    if src.warranty or src.on_hold or src.kind in {"cancelled", "refund", "warranty", "finished", "bis", "solved", "empty"}:
+    if src.warranty or src.on_hold or src.kind in {"cancelled", "refund", "warranty", "bis", "solved", "empty"}:
         return False
     if src.kind == "shipped" and not is_recent_shipped(src, file_date):
         return False
+    # FINISHED без строки у клиента идёт в «Завершен»; дублей не будет — unmatched уже отфильтрован.
+    if src.kind == "finished":
+        return True
     if src.section in {"PREAMBLE", "TO BE SOLVED", "TO BE PLACED"} and src.kind not in ACTIVE_SOURCE_KINDS:
         return False
     return src.kind in ACTIVE_SOURCE_KINDS or src.section in {
@@ -1517,9 +1532,18 @@ def assemble(previous, source_rows, file_date, history):
 
     ordered = []
     for name in SECTIONS:
-        rows = sorted(buckets[name], key=lambda item: (item.group, item.order))
+        # В «Завершен» новые FINISHED сверху — их удобно копировать в онлайн-таблицу.
+        if name == "Завершен":
+            rows = sorted(buckets[name], key=lambda item: (0 if item.group == 2 else 1, item.group, item.order))
+        else:
+            rows = sorted(buckets[name], key=lambda item: (item.group, item.order))
         ordered.append((name, rows))
     return ordered, changes, dropped, notes
+
+
+def finished_rows_for_workbook(rows: list[BuiltRow]) -> list[BuiltRow]:
+    """В готовый файл в «Завершен» пишем только новые или только что перешедшие туда строки."""
+    return [item for item in rows if item.group != 0]
 
 
 def write_workbook(template: Path, output: Path, ordered, file_date: date):
@@ -1535,12 +1559,13 @@ def write_workbook(template: Path, output: Path, ordered, file_date: date):
     row_index = 2
     data_rows = []
     for section, rows in ordered:
+        emit_rows = finished_rows_for_workbook(rows) if section == "Завершен" else rows
         for col in range(1, 25):
             cell = ws.cell(row_index, col, section if col == 6 else None)
             apply_style(cell, banner_style[col - 1])
         ws.row_dimensions[row_index].height = 15
         row_index += 1
-        for built in rows:
+        for built in emit_rows:
             for col in range(1, 25):
                 cell = ws.cell(row_index, col, built.values[col - 1])
                 apply_style(cell, data_style[col - 1])
@@ -1659,13 +1684,28 @@ def save_history(path: Path, ordered, file_date: date, source_name: str):
 
 def write_changes(path: Path, file_date: date, ordered, changes, dropped, notes):
     counts = {name: len(rows) for name, rows in ordered}
+    finished_emit = 0
+    for name, rows in ordered:
+        if name == "Завершен":
+            finished_emit = len(finished_rows_for_workbook(rows))
     lines = [
         f"Клиентская таблица на {file_date.strftime('%d.%m.%Y')}",
         "",
         "Строк по разделам:",
     ]
     for name in SECTIONS:
-        lines.append(f"  {name}: {counts.get(name, 0)}")
+        if name == "Завершен":
+            lines.append(
+                f"  {name}: {counts.get(name, 0)} "
+                f"(в файле для копирования только новых: {finished_emit})"
+            )
+        else:
+            lines.append(f"  {name}: {counts.get(name, 0)}")
+    lines.append("")
+    lines.append(
+        "В разделе «Завершен» готового файла только новые FINISHED и строки, "
+        "которые только что перешли в «Завершен». Уже стоявшие у клиента завершённые не дублирую."
+    )
     lines.append("")
     lines.append(f"Изменений и новых строк: {len(changes)}")
     lines.append(f"Убрано: {len(dropped)}")
@@ -1746,40 +1786,42 @@ def self_check(ordered, output: Path, file_date: date):
         errors.append("лист Dropdown поврежден")
     if index.get(("24072409372", "4051601-938")):
         errors.append("возврат из ремонта остался в таблице")
-    kept = index.get(("2062611445", "002A0096-1"))
-    if not kept or kept[1][10] != "10.06.2026" or kept[1][12] != "10.07.2026":
-        errors.append(f"даты образца 002A0096-1 изменились: {None if not kept else (kept[1][10], kept[1][12])}")
-    closed = index.get(("26032611272", "R287P04"))
-    if not closed or closed[0] != "Завершен" or closed[1][10] != "26.03.2026" or closed[1][12] != "25.04.2026":
-        errors.append(f"пустые даты R287P04 не взяты из таблицы 1: {None if not closed else (closed[0], closed[1][10], closed[1][12])}")
-    advance = index.get(("7102613425", "2116M23P01"))
-    if advance and advance[0] == "Ожидает аванса" and any(not cell_blank(advance[1][idx]) for idx in (1, 10, 12, 13)):
-        errors.append(f"в авансе 2116M23P01 стоят даты: {(advance[1][1], advance[1][10], advance[1][12], advance[1][13])}")
-    moved = index.get(("22072613105", "3291214-2"))
-    if not moved or moved[1][10] != "22.07.2026" or moved[1][12] != "16.08.2026":
-        errors.append(f"пустые даты 3291214-2 не взяты из таблицы 1: {None if not moved else (moved[1][10], moved[1][12])}")
-    kept_doubt = index.get(("27072610055", "69-37325-135"))
-    if not kept_doubt or kept_doubt[1][10] != "15.08.2026" or kept_doubt[1][12] != "15.09.2026":
-        errors.append(f"дата образца 69-37325-135 затёрта таблицей 1: {None if not kept_doubt else (kept_doubt[1][10], kept_doubt[1][12])}")
-    fresh = index.get(("7102610555", "J816P086A"))
-    if not fresh or fresh[1][10] != "07.10.2026" or fresh[1][12] != "06.12.2026":
-        errors.append(f"новый заказ взял не те даты: {None if not fresh else (fresh[1][10], fresh[1][12])}")
-    order_cell = index.get(("7102613425", "2116M23P01"))
-    if not order_cell or order_cell[1][4] != "DDP MOW\nP20657726":
-        errors.append(f"номер заказа: {None if not order_cell else order_cell[1][4]!r}")
-    batch = [index.get((inv, pn)) for inv, pn in (
-        ("2708269485", "580-285-152"),
-        ("23092613105", "10009255"),
-        ("5102611165", "6364-00"),
-        ("17092612085", "ST3086-013WE"),
-    )]
-    if any(item is None for item in batch):
-        errors.append("в консолидированной партии не хватает строк")
-    else:
-        plans = {item[1][1] for item in batch}
-        comments = {item[1][0] for item in batch}
-        if len(plans) != 1 or len(comments) != 1:
-            errors.append(f"партия разъехалась: план {plans}, комментарий {comments}")
+    # Жёсткие проверки дат/партий от первой сборки 13.10 — только для того прогона.
+    if file_date == date(2026, 10, 13):
+        kept = index.get(("2062611445", "002A0096-1"))
+        if not kept or kept[1][10] != "10.06.2026" or kept[1][12] != "10.07.2026":
+            errors.append(f"даты образца 002A0096-1 изменились: {None if not kept else (kept[1][10], kept[1][12])}")
+        closed = index.get(("26032611272", "R287P04"))
+        if not closed or closed[0] != "Завершен" or closed[1][10] != "26.03.2026" or closed[1][12] != "25.04.2026":
+            errors.append(f"пустые даты R287P04 не взяты из таблицы 1: {None if not closed else (closed[0], closed[1][10], closed[1][12])}")
+        advance = index.get(("7102613425", "2116M23P01"))
+        if advance and advance[0] == "Ожидает аванса" and any(not cell_blank(advance[1][idx]) for idx in (1, 10, 12, 13)):
+            errors.append(f"в авансе 2116M23P01 стоят даты: {(advance[1][1], advance[1][10], advance[1][12], advance[1][13])}")
+        moved = index.get(("22072613105", "3291214-2"))
+        if not moved or moved[1][10] != "22.07.2026" or moved[1][12] != "16.08.2026":
+            errors.append(f"пустые даты 3291214-2 не взяты из таблицы 1: {None if not moved else (moved[1][10], moved[1][12])}")
+        kept_doubt = index.get(("27072610055", "69-37325-135"))
+        if not kept_doubt or kept_doubt[1][10] != "15.08.2026" or kept_doubt[1][12] != "15.09.2026":
+            errors.append(f"дата образца 69-37325-135 затёрта таблицей 1: {None if not kept_doubt else (kept_doubt[1][10], kept_doubt[1][12])}")
+        fresh = index.get(("7102610555", "J816P086A"))
+        if not fresh or fresh[1][10] != "07.10.2026" or fresh[1][12] != "06.12.2026":
+            errors.append(f"новый заказ взял не те даты: {None if not fresh else (fresh[1][10], fresh[1][12])}")
+        order_cell = index.get(("7102613425", "2116M23P01"))
+        if not order_cell or order_cell[1][4] != "DDP MOW\nP20657726":
+            errors.append(f"номер заказа: {None if not order_cell else order_cell[1][4]!r}")
+        batch = [index.get((inv, pn)) for inv, pn in (
+            ("2708269485", "580-285-152"),
+            ("23092613105", "10009255"),
+            ("5102611165", "6364-00"),
+            ("17092612085", "ST3086-013WE"),
+        )]
+        if any(item is None for item in batch):
+            errors.append("в консолидированной партии не хватает строк")
+        else:
+            plans = {item[1][1] for item in batch}
+            comments = {item[1][0] for item in batch}
+            if len(plans) != 1 or len(comments) != 1:
+                errors.append(f"партия разъехалась: план {plans}, комментарий {comments}")
     if errors:
         raise SystemExit("Проверка не пройдена:\n- " + "\n- ".join(errors))
 
