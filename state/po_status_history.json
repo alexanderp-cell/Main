@@ -1,6 +1,6 @@
 {
-  "file_date": "2026-11-24",
-  "source": "UT_PO_STATUS_24.11.2026_1c0a.xlsx",
+  "file_date": "2026-11-30",
+  "source": "UT_PO_STATUS_30.11.2026_e1e9.xlsx",
   "rows": {
     "16092613402|2028M21P02|2": {
       "section": "Ожидает аванса",
@@ -26,7 +26,7 @@
       "last_planned_change": "",
       "dates_locked": false
     },
-    "17112615245|9043185-14|1": {
+    "26112610505|HG1050AD11|1": {
       "section": "Ожидает аванса",
       "planned": "",
       "comment_kind": "",
@@ -34,7 +34,23 @@
       "last_planned_change": "",
       "dates_locked": false
     },
-    "20112613475|822-0761-001|1": {
+    "26112610405|HG1050AD11|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "26112610315|HG1050AD11|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "25112612595|40176-7|1": {
       "section": "Ожидает аванса",
       "planned": "",
       "comment_kind": "",
@@ -72,14 +88,6 @@
       "comment_kind": "",
       "point_date_changes": 0,
       "last_planned_change": "",
-      "dates_locked": false
-    },
-    "6112612425|32P172-42-2|2": {
-      "section": "Требует внимания",
-      "planned": "N/A",
-      "comment_kind": "",
-      "point_date_changes": 0,
-      "last_planned_change": "2026-11-24",
       "dates_locked": false
     },
     "4092612345|RD-AX7308-01|1": {
@@ -140,10 +148,10 @@
     },
     "30102614105|65-44561-15|3": {
       "section": "Принят в работу",
-      "planned": "29.11.2026",
+      "planned": "07.12.2026",
       "comment_kind": "",
       "point_date_changes": 0,
-      "last_planned_change": "",
+      "last_planned_change": "2026-11-30",
       "dates_locked": false
     },
     "12112610445|MS8000E230C|1": {
@@ -154,9 +162,41 @@
       "last_planned_change": "",
       "dates_locked": false
     },
+    "17112615245|9043185-14|1": {
+      "section": "Принят в работу",
+      "planned": "17.12.2026",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "20112613475|822-0761-001|1": {
+      "section": "Принят в работу",
+      "planned": "20.12.2026",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "6112612425|32P172-42-2|1": {
+      "section": "В транзите",
+      "planned": "06.12.2026",
+      "comment_kind": "enroute",
+      "point_date_changes": 0,
+      "last_planned_change": "2026-11-30",
+      "dates_locked": false
+    },
+    "25112609215|4510-24UF-00|1": {
+      "section": "Принят в работу",
+      "planned": "14.01.2027",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
     "13102615505|F80076-1|1": {
       "section": "Отгрузка от поставщика",
-      "planned": "06.12.2026",
+      "planned": "07.12.2026",
       "comment_kind": "",
       "point_date_changes": 0,
       "last_planned_change": "2026-11-17",
@@ -172,7 +212,7 @@
     },
     "16102613015|40678-2|2": {
       "section": "Отгрузка от поставщика",
-      "planned": "01.12.2026",
+      "planned": "07.12.2026",
       "comment_kind": "",
       "point_date_changes": 0,
       "last_planned_change": "2026-10-28",
@@ -180,7 +220,7 @@
     },
     "9092611085|CGAB1400-01|1": {
       "section": "Отгрузка от поставщика",
-      "planned": "01.12.2026",
+      "planned": "07.12.2026",
       "comment_kind": "",
       "point_date_changes": 0,
       "last_planned_change": "2026-11-24",
@@ -188,7 +228,7 @@
     },
     "7092610195|E-329E|1": {
       "section": "Отгрузка от поставщика",
-      "planned": "01.12.2026",
+      "planned": "07.12.2026",
       "comment_kind": "",
       "point_date_changes": 0,
       "last_planned_change": "2026-10-13",
@@ -204,18 +244,10 @@
     },
     "5112615325|07311P000-02|1": {
       "section": "Отгрузка от поставщика",
-      "planned": "05.12.2026",
+      "planned": "19.12.2026",
       "comment_kind": "",
       "point_date_changes": 0,
-      "last_planned_change": "",
-      "dates_locked": false
-    },
-    "17112614165|65-44761-21|1": {
-      "section": "Отгрузка от поставщика",
-      "planned": "17.12.2026",
-      "comment_kind": "",
-      "point_date_changes": 0,
-      "last_planned_change": "",
+      "last_planned_change": "2026-11-30",
       "dates_locked": false
     },
     "23112613225|4082260-939|1": {
@@ -228,138 +260,138 @@
     },
     "20052610552|BACR13CD2|1": {
       "section": "В транзите",
-      "planned": "04.12.2026",
+      "planned": "10.12.2026",
       "comment_kind": "delay",
       "point_date_changes": 2,
-      "last_planned_change": "2026-11-24",
+      "last_planned_change": "2026-11-30",
       "dates_locked": true
     },
     "28092614585|RDAA8046-01|1": {
       "section": "В транзите",
-      "planned": "04.12.2026",
+      "planned": "10.12.2026",
       "comment_kind": "delay",
       "point_date_changes": 2,
-      "last_planned_change": "2026-11-24",
+      "last_planned_change": "2026-11-30",
       "dates_locked": true
     },
     "27072611475|2313M-348-4|1": {
       "section": "В транзите",
-      "planned": "04.12.2026",
+      "planned": "10.12.2026",
       "comment_kind": "enroute",
       "point_date_changes": 0,
-      "last_planned_change": "2026-11-24",
+      "last_planned_change": "2026-11-30",
       "dates_locked": true
     },
     "21012612372|5100S151|3": {
       "section": "В транзите",
-      "planned": "04.12.2026",
+      "planned": "10.12.2026",
       "comment_kind": "delay",
       "point_date_changes": 2,
-      "last_planned_change": "2026-11-24",
+      "last_planned_change": "2026-11-30",
       "dates_locked": true
     },
     "27082616305|82425-00-0060|1": {
       "section": "В транзите",
-      "planned": "04.12.2026",
+      "planned": "10.12.2026",
       "comment_kind": "enroute",
       "point_date_changes": 0,
-      "last_planned_change": "2026-11-24",
+      "last_planned_change": "2026-11-30",
       "dates_locked": true
     },
     "16092613402|BACR13CF2AB|2": {
       "section": "В транзите",
-      "planned": "04.12.2026",
+      "planned": "10.12.2026",
       "comment_kind": "enroute",
       "point_date_changes": 0,
-      "last_planned_change": "2026-11-24",
+      "last_planned_change": "2026-11-30",
       "dates_locked": false
     },
     "1102611065|314U2200-31|1": {
       "section": "В транзите",
-      "planned": "04.12.2026",
+      "planned": "10.12.2026",
       "comment_kind": "enroute",
       "point_date_changes": 0,
-      "last_planned_change": "2026-11-24",
+      "last_planned_change": "2026-11-30",
       "dates_locked": false
     },
     "13102616355|9111M35P08|10": {
       "section": "В транзите",
-      "planned": "04.12.2026",
+      "planned": "10.12.2026",
       "comment_kind": "enroute",
       "point_date_changes": 0,
-      "last_planned_change": "2026-11-24",
+      "last_planned_change": "2026-11-30",
       "dates_locked": false
     },
     "13102616355|90012118|4": {
       "section": "В транзите",
-      "planned": "04.12.2026",
+      "planned": "10.12.2026",
       "comment_kind": "enroute",
       "point_date_changes": 0,
-      "last_planned_change": "2026-11-24",
+      "last_planned_change": "2026-11-30",
       "dates_locked": false
     },
     "15102615245|A8171-1|4": {
       "section": "В транзите",
-      "planned": "04.12.2026",
+      "planned": "10.12.2026",
       "comment_kind": "enroute",
       "point_date_changes": 0,
-      "last_planned_change": "2026-11-24",
+      "last_planned_change": "2026-11-30",
       "dates_locked": false
     },
     "15102615245|151890|20": {
       "section": "В транзите",
-      "planned": "04.12.2026",
+      "planned": "10.12.2026",
       "comment_kind": "enroute",
       "point_date_changes": 0,
-      "last_planned_change": "2026-11-24",
+      "last_planned_change": "2026-11-30",
       "dates_locked": false
     },
     "21102614425|55-0165-3|1": {
       "section": "В транзите",
-      "planned": "04.12.2026",
+      "planned": "10.12.2026",
       "comment_kind": "enroute",
       "point_date_changes": 0,
-      "last_planned_change": "2026-11-24",
+      "last_planned_change": "2026-11-30",
       "dates_locked": false
     },
     "3112614415|ABS-4063P|25": {
       "section": "В транзите",
       "planned": "03.12.2026",
-      "comment_kind": "enroute",
+      "comment_kind": "point",
       "point_date_changes": 0,
       "last_planned_change": "2026-11-17",
       "dates_locked": false
     },
     "20102615255|649-433-083-0|1": {
       "section": "В транзите",
-      "planned": "04.12.2026",
+      "planned": "10.12.2026",
       "comment_kind": "enroute",
       "point_date_changes": 0,
-      "last_planned_change": "2026-11-24",
+      "last_planned_change": "2026-11-30",
       "dates_locked": false
     },
     "24082615515|T30L9M4|1": {
       "section": "В транзите",
-      "planned": "04.12.2026",
+      "planned": "10.12.2026",
       "comment_kind": "enroute",
       "point_date_changes": 0,
-      "last_planned_change": "2026-11-24",
+      "last_planned_change": "2026-11-30",
       "dates_locked": true
     },
     "27102613205|162500-100|1": {
       "section": "В транзите",
-      "planned": "26.11.2026",
-      "comment_kind": "point",
+      "planned": "10.12.2026",
+      "comment_kind": "enroute",
       "point_date_changes": 0,
-      "last_planned_change": "",
+      "last_planned_change": "2026-11-30",
       "dates_locked": false
     },
     "11092613005|3604524-54|3": {
       "section": "В транзите",
-      "planned": "04.12.2026",
+      "planned": "10.12.2026",
       "comment_kind": "enroute",
       "point_date_changes": 0,
-      "last_planned_change": "2026-11-24",
+      "last_planned_change": "2026-11-30",
       "dates_locked": true
     },
     "17112611445|A7713|5": {
@@ -380,10 +412,10 @@
     },
     "11112615405|65-16323-34|2": {
       "section": "В транзите",
-      "planned": "27.11.2026",
+      "planned": "03.12.2026",
       "comment_kind": "point",
-      "point_date_changes": 0,
-      "last_planned_change": "2026-11-24",
+      "point_date_changes": 1,
+      "last_planned_change": "2026-11-30",
       "dates_locked": false
     },
     "16102616305|2612412-1A|1": {
@@ -396,32 +428,32 @@
     },
     "21092614525|1150002-1|1": {
       "section": "В транзите",
-      "planned": "04.12.2026",
+      "planned": "10.12.2026",
       "comment_kind": "enroute",
       "point_date_changes": 0,
-      "last_planned_change": "2026-11-24",
+      "last_planned_change": "2026-11-30",
       "dates_locked": true
     },
     "2112609205|12D1010|1": {
       "section": "В транзите",
       "planned": "02.12.2026",
-      "comment_kind": "enroute",
+      "comment_kind": "point",
       "point_date_changes": 0,
       "last_planned_change": "2026-11-10",
       "dates_locked": false
     },
     "2112609115|15800-358|1": {
       "section": "В транзите",
-      "planned": "02.12.2026",
+      "planned": "12.12.2026",
       "comment_kind": "whs",
       "point_date_changes": 0,
-      "last_planned_change": "2026-11-10",
+      "last_planned_change": "2026-11-30",
       "dates_locked": false
     },
-    "5102612415|40574-4|1": {
-      "section": "Отгружен",
-      "planned": "04.11.2026",
-      "comment_kind": "manual",
+    "17112614165|65-44761-21|1": {
+      "section": "В транзите",
+      "planned": "17.12.2026",
+      "comment_kind": "enroute",
       "point_date_changes": 0,
       "last_planned_change": "",
       "dates_locked": false
@@ -3685,6 +3717,14 @@
     "6102613485|BACC63BN14-4S|1": {
       "section": "Завершен",
       "planned": "20.11.2026",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "5102612415|40574-4|1": {
+      "section": "Завершен",
+      "planned": "04.11.2026",
       "comment_kind": "",
       "point_date_changes": 0,
       "last_planned_change": "",
