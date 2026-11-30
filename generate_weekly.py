@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Еженедельная рутина: Utair + Белавиа статусы + отчёт «без движения / ожидают оплаты».
 
+Также проверяет ТАЗ на забытый столбец W при базисах DAP MSQ / DAT MOW
+(пустой W + дата в BC раньше среза) и пишет alert_empty_W_DAP_DAT_*.xlsx.
+
 Пример:
   python3 generate_weekly.py \\
     --taz "/path/ТАЗ 06.11.2026.xlsx" \\
@@ -16,7 +19,14 @@ import re
 from datetime import date, timedelta
 from pathlib import Path
 
-from generate_report import generate_report, parse_report_date
+from generate_report import (
+    activate_theme,
+    generate_report,
+    load_taz,
+    parse_report_date,
+    write_missing_w_dap_dat_alert,
+    THEMES,
+)
 from generate_stale_orders_report import generate_stale_report
 
 
@@ -83,6 +93,23 @@ def main() -> None:
     ]
 
     written: list[Path] = []
+
+    # Алерт по всему ТАЗ: пустой W при DAP MSQ / DAT MOW и BC раньше среза
+    print("\n=== алерт: пустой W (DAP MSQ / DAT MOW) ===")
+    activate_theme(THEMES["default"])
+    taz_all = load_taz(args.taz, excluded_invoicers=set())
+    alert_out = args.output_dir / f"alert_empty_W_DAP_DAT_{report_date.strftime('%d.%m.%Y')}.xlsx"
+    alert_path, alert_df = write_missing_w_dap_dat_alert(taz_all, alert_out, as_of=report_date)
+    if alert_path is None:
+        print("ok — таких строк нет")
+    else:
+        by_client = alert_df.groupby("Клиент").size().sort_values(ascending=False)
+        print(f"⚠ НАЙДЕНО {len(alert_df)} поз. — W пустой, базис DAP MSQ/DAT MOW, BC < {report_date.strftime('%d.%m.%Y')}")
+        for client_name, n in by_client.items():
+            print(f"  · {client_name}: {n}")
+        print(f"  → подсвечено в {alert_path.name}")
+        written.append(alert_path)
+
     for client, include_fe in jobs:
         out = args.output_dir / f"{client} статус {report_date.strftime('%d.%m.%Y')}.xlsx"
         prev_report = _find_previous_report(args.output_dir, client, report_date)

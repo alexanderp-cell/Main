@@ -561,6 +561,177 @@ def fact_delivery_date(row: pd.Series) -> date | None:
     return parse_date(row.get(COL_DELIVERY_ACTUAL))
 
 
+# F = Комментарии; W = факт. дата поставки; BC = ожидаемая дата прихода (дата из AWB).
+# Для DAP MSQ / DAT MOW факт обычно = дата AWB в BC; пустой W при прошедшей BC — забыли проставить.
+DAP_DAT_BASIS_MARKERS = ("DAP MSQ", "DAT MOW")
+COL_DELIVERY_ACTUAL_OUT = COL_DELIVERY_ACTUAL  # not renamed in COLUMN_RENAME
+FILL_MISSING_W = PatternFill("solid", fgColor=COLOR_YELLOW)
+
+
+def comment_has_dap_msq_or_dat_mow(comment: Any) -> bool:
+    text = re.sub(r"\s+", " ", str(comment or "")).upper().replace("Ё", "Е")
+    return any(marker in text for marker in DAP_DAT_BASIS_MARKERS)
+
+
+def is_blank_value(value: Any) -> bool:
+    if value is None:
+        return True
+    if isinstance(value, float) and pd.isna(value):
+        return True
+    if isinstance(value, str) and value.strip().casefold() in {"", "nan", "nat", "none", "-", "—", "–"}:
+        return True
+    try:
+        if pd.isna(value):
+            return True
+    except (TypeError, ValueError):
+        pass
+    return False
+
+
+def find_missing_fact_delivery_dap_dat(
+    df: pd.DataFrame,
+    as_of: date | None = None,
+) -> pd.DataFrame:
+    """Строки ТАЗ: W пустой, в F есть DAP MSQ/DAT MOW, в BC дата строго раньше as_of."""
+    as_of = as_of or date.today()
+    if df is None or df.empty:
+        return pd.DataFrame()
+
+    rows: list[dict[str, Any]] = []
+    for _, row in df.iterrows():
+        if not comment_has_dap_msq_or_dat_mow(row.get(COL_COMMENT)):
+            continue
+        if not is_blank_value(row.get(COL_DELIVERY_ACTUAL)):
+            continue
+        bc_date = parse_date(row.get(COL_EXPECTED_ARRIVAL))
+        if bc_date is None or bc_date >= as_of:
+            continue
+        basis = "DAP MSQ" if "DAP MSQ" in re.sub(r"\s+", " ", str(row.get(COL_COMMENT) or "")).upper() else "DAT MOW"
+        rows.append(
+            {
+                "Клиент": row.get(COL_CUSTOMER, ""),
+                "№ счета": row.get(COL_INVOICE, ""),
+                "P/N": row.get(COL_PN, ""),
+                "DESCRIPTION": row.get(COL_DESC, ""),
+                "Status": row.get(COL_STATUS, ""),
+                "Базис (F)": basis,
+                "Комментарий (F)": row.get(COL_COMMENT, ""),
+                "Дата AWB / BC": bc_date,
+                "Факт W (сейчас)": "",
+                "Рекомендуемая дата W": bc_date,
+                "Просрочка BC, дн.": (as_of - bc_date).days,
+                "Примечание": (
+                    "W пустой при DAP MSQ/DAT MOW и дате в BC раньше среза — "
+                    "обычно факт = дата AWB из BC"
+                ),
+                "_invoice_norm": normalize_invoice(row.get(COL_INVOICE)),
+                "_pn_norm": str(row.get(COL_PN) or "").strip().upper(),
+            }
+        )
+    if not rows:
+        return pd.DataFrame()
+    out = pd.DataFrame(rows)
+    return out.sort_values(
+        ["Клиент", "Просрочка BC, дн.", "№ счета", "P/N"],
+        ascending=[True, False, True, True],
+    ).reset_index(drop=True)
+
+
+def missing_w_alert_keys(alert_df: pd.DataFrame) -> set[tuple[str, str]]:
+    if alert_df is None or alert_df.empty:
+        return set()
+    return {
+        (str(r["_invoice_norm"]), str(r["_pn_norm"]))
+        for _, r in alert_df.iterrows()
+        if r.get("_invoice_norm") or r.get("_pn_norm")
+    }
+
+
+def write_missing_w_dap_dat_alert(
+    taz_df: pd.DataFrame,
+    output_path: Path,
+    as_of: date,
+) -> tuple[Path | None, pd.DataFrame]:
+    """Excel-алерт: пустой W при DAP MSQ/DAT MOW и BC < as_of. Подсвечивает столбец W."""
+    alert_df = find_missing_fact_delivery_dap_dat(taz_df, as_of=as_of)
+    if alert_df.empty:
+        return None, alert_df
+
+    show_cols = [
+        "Клиент",
+        "№ счета",
+        "P/N",
+        "DESCRIPTION",
+        "Status",
+        "Базис (F)",
+        "Комментарий (F)",
+        "Дата AWB / BC",
+        "Факт W (сейчас)",
+        "Рекомендуемая дата W",
+        "Просрочка BC, дн.",
+        "Примечание",
+    ]
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Пустой W"
+    ws.sheet_properties.tabColor = "C00000"
+
+    ws.merge_cells("A1:L1")
+    title = ws["A1"]
+    title.value = (
+        f"Алерт: пустой столбец W при базисе DAP MSQ / DAT MOW · срез {as_of.strftime('%d.%m.%Y')} · "
+        f"{len(alert_df)} поз."
+    )
+    _style_cell(title, font=FONT_TITLE, fill=FILL_MISSING_W, alignment=ALIGN_LEFT)
+
+    ws.merge_cells("A2:L2")
+    note = ws["A2"]
+    note.value = (
+        "Условие: F содержит «DAP MSQ» или «DAT MOW», W пустой, BC (ожидаемая/AWB) — дата раньше среза. "
+        "Для этих базисов факт обычно совпадает с датой AWB из BC — сотрудники иногда забывают проставить W."
+    )
+    _style_cell(note, font=FONT_SUBTITLE, alignment=ALIGN_LEFT)
+
+    headers = show_cols
+    for idx, header in enumerate(headers, start=1):
+        cell = ws.cell(4, idx, header)
+        _style_cell(cell, font=FONT_HEADER, fill=FILL_HEADER, alignment=ALIGN_CENTER, border=BORDER_THIN)
+
+    w_col = headers.index("Факт W (сейчас)") + 1
+    rec_col = headers.index("Рекомендуемая дата W") + 1
+    bc_col = headers.index("Дата AWB / BC") + 1
+
+    for r_i, (_, row) in enumerate(alert_df.iterrows(), start=5):
+        for c_i, header in enumerate(headers, start=1):
+            value = row.get(header)
+            cell = ws.cell(r_i, c_i, value if value != "" else None)
+            fill = FILL_MISSING_W if c_i in (w_col, rec_col) else None
+            number_format = DATE_FMT if c_i in (bc_col, rec_col) and isinstance(value, date) else None
+            _style_cell(
+                cell,
+                font=FONT_BODY_BOLD if c_i == w_col else FONT_BODY,
+                fill=fill,
+                alignment=ALIGN_LEFT,
+                border=BORDER_THIN,
+                number_format=number_format,
+            )
+
+    widths = {
+        "A": 16, "B": 14, "C": 14, "D": 28, "E": 12, "F": 12,
+        "G": 36, "H": 14, "I": 14, "J": 16, "K": 12, "L": 48,
+    }
+    for letter, width in widths.items():
+        ws.column_dimensions[letter].width = width
+    ws.freeze_panes = "A5"
+    ws.auto_filter.ref = f"A4:L{4 + len(alert_df)}"
+    ws.row_dimensions[1].height = 28
+    ws.row_dimensions[2].height = 36
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    wb.save(output_path)
+    return output_path, alert_df
+
+
 def load_taz(path: Path, excluded_invoicers: set[str] | None = None) -> pd.DataFrame:
     df = pd.read_excel(path, sheet_name=0)
     df.columns = [col.strip() if isinstance(col, str) else col for col in df.columns]
@@ -1359,9 +1530,19 @@ def _set_column_widths(ws, columns: list[str]) -> None:
         ws.column_dimensions[letter].width = COLUMN_WIDTHS.get(name, 12)
 
 
-def _format_detail_sheet(ws, columns: list[str], data_rows: int) -> None:
+def _format_detail_sheet(
+    ws,
+    columns: list[str],
+    data_rows: int,
+    missing_w_keys: set[tuple[str, str]] | None = None,
+) -> None:
     last_col = len(columns)
     col_index = {name: idx for idx, name in enumerate(columns, start=1)}
+    missing_w_keys = missing_w_keys or set()
+    invoice_col = col_index.get("№ счета") or col_index.get("счет")
+    pn_col = col_index.get("P/N") or col_index.get("p/n")
+    w_col = col_index.get(COL_DELIVERY_ACTUAL_OUT)
+    comment_col = col_index.get("Комментарий")
 
     # Header row
     for col in range(1, last_col + 1):
@@ -1382,10 +1563,16 @@ def _format_detail_sheet(ws, columns: list[str], data_rows: int) -> None:
         status = ws.cell(row_idx, col_index.get("Status", 0)).value if "Status" in col_index else None
         status_fill = STATUS_FILLS.get(str(status))
 
+        inv = normalize_invoice(ws.cell(row_idx, invoice_col).value) if invoice_col else ""
+        pn = str(ws.cell(row_idx, pn_col).value or "").strip().upper() if pn_col else ""
+        is_missing_w = (inv, pn) in missing_w_keys
+
         for col in range(1, last_col + 1):
             cell = ws.cell(row_idx, col)
             header = columns[col - 1]
             fill = status_fill if header == "Status" and status_fill else zebra
+            if is_missing_w and col in {c for c in (w_col, comment_col) if c}:
+                fill = FILL_MISSING_W
             align = ALIGN_RIGHT if header in CURRENCY_COLUMNS or header == "QTY" else ALIGN_LEFT
             number_format = None
             if header in CURRENCY_COLUMNS:
@@ -1394,7 +1581,7 @@ def _format_detail_sheet(ws, columns: list[str], data_rows: int) -> None:
                 number_format = DATE_FMT
             _style_cell(
                 cell,
-                font=FONT_BODY,
+                font=FONT_BODY_BOLD if is_missing_w and col == w_col else FONT_BODY,
                 fill=fill,
                 alignment=align,
                 border=BORDER_THIN,
@@ -1408,14 +1595,19 @@ def _format_detail_sheet(ws, columns: list[str], data_rows: int) -> None:
     _set_column_widths(ws, columns)
 
 
-def write_detail_sheet(ws, df: pd.DataFrame, totals: dict[str, float]) -> None:
+def write_detail_sheet(
+    ws,
+    df: pd.DataFrame,
+    totals: dict[str, float],
+    missing_w_keys: set[tuple[str, str]] | None = None,
+) -> None:
     columns = list(df.columns)
     subtotal = build_subtotal_row(totals, columns)
     ws.append(columns)
     ws.append([subtotal.get(col) for col in columns])
     for row in dataframe_to_rows(df, index=False, header=False):
         ws.append(row)
-    _format_detail_sheet(ws, columns, len(df))
+    _format_detail_sheet(ws, columns, len(df), missing_w_keys=missing_w_keys)
 
 
 def write_total_sheet(
@@ -3956,6 +4148,15 @@ def generate_report(
     shipped_totals = aggregate(shipped_raw)
     shipped_over_30 = shipped_balance_over_30_days(shipped_raw, report_date)
 
+    # Пустой W при DAP MSQ / DAT MOW и прошедшей дате в BC — подсветка в детальных листах
+    missing_w_df = find_missing_fact_delivery_dap_dat(client_df, as_of=report_date)
+    missing_w_keys = missing_w_alert_keys(missing_w_df)
+    if not missing_w_df.empty:
+        print(
+            f"⚠ пустой W при DAP MSQ/DAT MOW (BC < {report_date.strftime('%d.%m.%Y')}): "
+            f"{len(missing_w_df)} поз. у {display_client}"
+        )
+
     wb = Workbook()
     if theme.name == "montecarlo_ferrari":
         cover = wb.active
@@ -4096,11 +4297,11 @@ def generate_report(
 
     shipped_ws = wb.create_sheet("Отгружено")
     shipped_ws.sheet_properties.tabColor = theme.tab_shipped
-    write_detail_sheet(shipped_ws, shipped_df, shipped_totals)
+    write_detail_sheet(shipped_ws, shipped_df, shipped_totals, missing_w_keys=missing_w_keys)
 
     in_work_ws = wb.create_sheet("В работе")
     in_work_ws.sheet_properties.tabColor = theme.tab_in_work
-    write_detail_sheet(in_work_ws, in_work_df, in_work_totals)
+    write_detail_sheet(in_work_ws, in_work_df, in_work_totals, missing_w_keys=missing_w_keys)
 
     if theme.name == "montecarlo_ferrari":
         decorate_montecarlo_sheets(wb, summary_sheet_name)
