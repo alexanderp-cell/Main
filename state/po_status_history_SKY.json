@@ -1,0 +1,2046 @@
+{
+  "file_date": "2026-12-01",
+  "source": "SKY_PO_STATUS_01.12.2026.xlsx",
+  "rows": {
+    "27112613006|PE25028-57|4": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|PE88001-6BB12-5E|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2309-5000-017|4": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|NAS1081C4A14|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2309-2018-001|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2309-2054-001|4": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2309-2073-001|4": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|AN3-17|30": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2309-2024-001|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2309-2122-401|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2309-2122-402|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|MS21908J4|4": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2309-2121-001|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2309-2120-003|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2309-2129-003|4": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2309-2062-001|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2309-2063-001|12": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2309-2506-001|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2301-0101-001|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2309-2615-001|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|PLD005H7M009|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2309-2604-001|4": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2309-2627-001|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|PE22072L10|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2309-5001-005|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2309-5001-004|3": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2309-2607-001|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|1170-0033|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|1173-0011|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|1173-0010|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|1173-0020|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|1173-0004|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|1173-0008|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|1173-0009|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|NAS6705D19|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|1173-0040|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|1173-0024|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|NAS6703D58|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2233A0020-01|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|1170-0059|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|23350AC160L|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|1170-0060|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|9001A1009-01|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|1170-0080|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|1170A1600-01|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2233-0007|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|1170-0027|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|1170-0039|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|S33865-17H5|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|GPZF0A0098Z60|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|PNE104003-027|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|MS21042-3|10": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|NAS1149F0332P|30": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|AN3-6A|50": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|PE22072L3|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|PNE104003-025|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|PE24030-KS-04-190-08|4": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|PE24030-KS-06-220-16|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|PE22078L4|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2309-2065-003|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|MS28889-2|4": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|1173-0015|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|1173-0050|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|MS21907J4|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|NAS1149C0463R|30": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|MS21043-3|30": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|NAS1149C0432R|30": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|NAS1303-3|30": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|NAS1149C1063R|30": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|NAS1149C0663R|30": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2309-2621-001|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|AN4H6A|30": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|NAS1149F0463P|30": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|NAS559-6|3": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2309-3715-003|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|PNE104003-006|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|PNE104003-012|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|1170-0016|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2309-2617-001|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|AS15001-1P|30": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|PLD014H7I022|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|MS21044C3|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|901-550-1-4ASH|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2309-2134-001|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2309-2070-003|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|NAS1291C3|8": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|NAS509-3|30": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2309-2652-003|4": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|MLD005H8I009|4": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|099A5054-01|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|2233A0021-01|4": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|1170-0042|4": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|1173-0402|4": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|NAS6705D50|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|099A1061-01|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613006|1170-0030|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613436|1170-0022|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613436|1170-0108|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613436|PLI008H10M025R|4": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613436|1170-0081|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613436|2309-3710-001|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613436|2309-3055-001|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613436|2309-3055-002|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613436|2309-2050-003|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27112613436|9018A0053-03|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "25112611576|360440-1009|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "23112615436|145-68034-003|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "23112615436|145-68034-004|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "23112615436|PE27019RE11|2": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "23112615436|NAS1096-2-18|8": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "23112615436|MS21919WDG5|10": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "23112615436|MS21070L08|20": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "23112615436|MS35489-7|5": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "23112615436|MS21919WCH11|20": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "23112615436|MS21919WDG16|10": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "25112610546|AS3209-024|30": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "25112610546|AS3209-132|30": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "25112610546|AS3209-143|50": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "25112610546|10010518|50": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "23112615436|NAS43DD3-33N|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "25112611576|8-527-01|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "25112611576|816630-1|1": {
+      "section": "Ожидает аванса",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "23112615436|NAS2832T3PT|6": {
+      "section": "Требует внимания",
+      "planned": "N/A",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "17112611576|AR10105-213AH|5": {
+      "section": "Требует внимания",
+      "planned": "N/A",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "21102610486|314-06007-001|12": {
+      "section": "Требует внимания",
+      "planned": "N/A",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "20102614006|145-67067-001|1": {
+      "section": "Требует внимания",
+      "planned": "N/A",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "20102614006|PE49068-501|4": {
+      "section": "Требует внимания",
+      "planned": "N/A",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "20102614006|PE64041-5-145|1": {
+      "section": "Требует внимания",
+      "planned": "N/A",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "20102614006|PE27019RI5|10": {
+      "section": "Требует внимания",
+      "planned": "N/A",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "20102614006|NAS6203-7|30": {
+      "section": "Требует внимания",
+      "planned": "N/A",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "21102610486|6180|50": {
+      "section": "Требует внимания",
+      "planned": "N/A",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "20102614006|145-21026-439|1": {
+      "section": "Требует внимания",
+      "planned": "N/A",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "17112611576|565-101|10": {
+      "section": "Принят в работу",
+      "planned": "14.12.2026",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "17112611576|M83248-1-113|30": {
+      "section": "Принят в работу",
+      "planned": "14.12.2026",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "20102614006|135-00817-407|1": {
+      "section": "Принят в работу",
+      "planned": "08.12.2026",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "20102614006|145-21026-411|1": {
+      "section": "Принят в работу",
+      "planned": "08.12.2026",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "17112611576|MS29513-145|9": {
+      "section": "Принят в работу",
+      "planned": "08.12.2026",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "17112611576|M25988-4-916|18": {
+      "section": "Принят в работу",
+      "planned": "08.12.2026",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "21102610486|PE915047-3|1": {
+      "section": "Отгрузка от поставщика",
+      "planned": "08.12.2026",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "14102611066|147201-04|1": {
+      "section": "Отгрузка от поставщика",
+      "planned": "08.12.2026",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "17112611576|MS20995N32|2": {
+      "section": "Отгрузка от поставщика",
+      "planned": "14.12.2026",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "11082613526|145-25921-901|1": {
+      "section": "В транзите",
+      "planned": "11.12.2026",
+      "comment_kind": "whs",
+      "point_date_changes": 0,
+      "last_planned_change": "2026-12-01",
+      "dates_locked": false
+    },
+    "23112615326|UL32-080SP1|2": {
+      "section": "В транзите",
+      "planned": "20.12.2026",
+      "comment_kind": "enroute",
+      "point_date_changes": 0,
+      "last_planned_change": "2026-12-01",
+      "dates_locked": false
+    },
+    "21102610486|MS21042L3|50": {
+      "section": "В транзите",
+      "planned": "11.12.2026",
+      "comment_kind": "whs",
+      "point_date_changes": 0,
+      "last_planned_change": "2026-12-01",
+      "dates_locked": false
+    },
+    "21102610486|AN3-21A|25": {
+      "section": "В транзите",
+      "planned": "11.12.2026",
+      "comment_kind": "whs",
+      "point_date_changes": 0,
+      "last_planned_change": "2026-12-01",
+      "dates_locked": false
+    },
+    "21102610486|MS3338-6839|10": {
+      "section": "В транзите",
+      "planned": "11.12.2026",
+      "comment_kind": "enroute",
+      "point_date_changes": 0,
+      "last_planned_change": "2026-12-01",
+      "dates_locked": false
+    },
+    "14102611066|NAS509-4|20": {
+      "section": "В транзите",
+      "planned": "11.12.2026",
+      "comment_kind": "enroute",
+      "point_date_changes": 0,
+      "last_planned_change": "2026-12-01",
+      "dates_locked": false
+    },
+    "21102610486|0L6839BPEGPL|40": {
+      "section": "В транзите",
+      "planned": "11.12.2026",
+      "comment_kind": "enroute",
+      "point_date_changes": 0,
+      "last_planned_change": "2026-12-01",
+      "dates_locked": false
+    },
+    "21102610486|8GH007429-28|20": {
+      "section": "В транзите",
+      "planned": "11.12.2026",
+      "comment_kind": "enroute",
+      "point_date_changes": 0,
+      "last_planned_change": "2026-12-01",
+      "dates_locked": false
+    },
+    "14102611066|TLPD419BS|51": {
+      "section": "В транзите",
+      "planned": "11.12.2026",
+      "comment_kind": "enroute",
+      "point_date_changes": 0,
+      "last_planned_change": "2026-12-01",
+      "dates_locked": false
+    },
+    "21102610486|A4174-24|6": {
+      "section": "В транзите",
+      "planned": "11.12.2026",
+      "comment_kind": "enroute",
+      "point_date_changes": 0,
+      "last_planned_change": "2026-12-01",
+      "dates_locked": false
+    },
+    "14102611066|NAS1197-10L|40": {
+      "section": "В транзите",
+      "planned": "03.12.2026",
+      "comment_kind": "point",
+      "point_date_changes": 0,
+      "last_planned_change": "2026-12-01",
+      "dates_locked": false
+    },
+    "14102611066|MS35489-5|30": {
+      "section": "В транзите",
+      "planned": "03.12.2026",
+      "comment_kind": "point",
+      "point_date_changes": 0,
+      "last_planned_change": "2026-12-01",
+      "dates_locked": false
+    },
+    "14102611066|M81714-12-22D2|1": {
+      "section": "В транзите",
+      "planned": "03.12.2026",
+      "comment_kind": "point",
+      "point_date_changes": 0,
+      "last_planned_change": "2026-12-01",
+      "dates_locked": false
+    },
+    "14102611346|4848DZ-0100N|1": {
+      "section": "В транзите",
+      "planned": "11.12.2026",
+      "comment_kind": "enroute",
+      "point_date_changes": 0,
+      "last_planned_change": "2026-12-01",
+      "dates_locked": false
+    },
+    "21102610486|NAS1993-18T|30": {
+      "section": "Отгружен",
+      "planned": "17.11.2026",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "20102614006|PE64041-6-122|3": {
+      "section": "Отгружен",
+      "planned": "02.12.2026",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "20102614006|123-03920-001|8": {
+      "section": "Отгружен",
+      "planned": "02.12.2026",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "21102610486|NAS1993-19T|5": {
+      "section": "Отгружен",
+      "planned": "17.11.2026",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "21102610486|NAS1993-20T|2": {
+      "section": "Отгружен",
+      "planned": "17.11.2026",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "21102610486|NAS1993-5T|30": {
+      "section": "Отгружен",
+      "planned": "17.11.2026",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "21102610486|NAS1993-4T|30": {
+      "section": "Отгружен",
+      "planned": "17.11.2026",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "21102610486|NAS1993-16T|2": {
+      "section": "Отгружен",
+      "planned": "17.11.2026",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "21102610486|NAS514P440-14|2": {
+      "section": "Отгружен",
+      "planned": "17.11.2026",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "14102611066|H14-08|50": {
+      "section": "Отгружен",
+      "planned": "09.11.2026",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "21102610486|NAS1993-3T|30": {
+      "section": "Отгружен",
+      "planned": "17.11.2026",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "14102611066|135-07440-003|2": {
+      "section": "Отгружен",
+      "planned": "19.11.2026",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "14102611066|145-32169-407|1": {
+      "section": "Отгружен",
+      "planned": "19.11.2026",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "21102610486|NAS1993-14T|10": {
+      "section": "Отгружен",
+      "planned": "17.11.2026",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "14102611066|142200-27|1": {
+      "section": "Отгружен",
+      "planned": "19.11.2026",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "14102611346|120-32763-001|1": {
+      "section": "Отгружен",
+      "planned": "19.11.2026",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "14102611066|PE64041-4-115|4": {
+      "section": "Отгружен",
+      "planned": "19.11.2026",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "21102610486|PE24020-10|100": {
+      "section": "Отгружен",
+      "planned": "17.11.2026",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "11082613526|NAS1836-3-14|30": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "11082613526|145-25921-902|1": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "11082613526|MS21299-8|60": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "11082613526|MS51957-44|30": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "19082613516|NAS603-6P|20": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "19082613516|NAS513-7|20": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "11082613526|145-11424-003|8": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "11082613526|NAS6205-8D|29": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "11082613526|NAS514P832-7|50": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "11082613526|145-21644-503|1": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "11082613526|SJ8665FP304|1": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "11082613526|145-21644-501|1": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "11082613526|MS21133-08|16": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "11082613526|145-21644-504|1": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "11082613526|NAS602-7P|30": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "11082613526|MS3367-1-9|50": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "24032617214|MS21140U0605|70": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "25122518484|MS24665-134|5": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "25122518484|AS568-011|30": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "25122518484|MS14145-4|30": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "25122518484|MS24665-134|195": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "25122518484|MS24665-69|200": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "25122518484|0F25-021|6": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "25122518484|MS24665-136|100": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "22092511024|CA18132|20": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "22092511024|MS25083-5BB7|10": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "22092511024|10010518|20": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "22092511024|B0818025-001|3": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "23122419104|1763711-01|1": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "21102610486|NAS1096-2-8|10": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "21102610486|NAS1096-3-8|20": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "21102610486|NAS1149C0363R|20": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "21102610486|A4513-1|1": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "11082613526|1763711-01|1": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "8092616326|4951542|1": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "2062618346|P50015-005|2": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "27052616456|NAS1149D0332K|100": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "26052615526|NAS1801-3-8|30": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "19052614116|CR3213-4-04|20": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "21042611234|NM102420-0200|1": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "6032613244|4953126|1": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "4032610354|NAS1474C3|1": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "4032610354|NAS1993C16PT|15": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "12022613574|M83248/1-138|2": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "12022613574|M25988-1-019|None": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "7112519104|NAS1993C6PT|10": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "7112519104|NAS2833T3PT|25": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "7112519104|86-4682|1": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "7112519104|91-6821|1": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "7112519104|NAS1096-2-10|4": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "2092512564|2-31SCY|7": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "6082512094|MS28775-009|5": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "16072513254|PE21101-3-2CP|150": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "16072513254|NAS2833T7PT|10": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "16072513254|773010|2": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "16072513254|MS29513-226|8": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "16072513254|NAS1611-026|8": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "16072513254|SD145-33615-901|1": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "16072513254|SD145-33615-903|3": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "10062519374|196K02B1|2": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "10062519374|302K62B1|3": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "6062513451|NAS2834C7PT|50": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "5062516301|CA1825|30": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "28052511454|68-1444|10": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "28052511454|RS1157-1|2": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "5082512334|MS29513-222|100": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "5082512334|MS29513-125|90": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "5082512334|69494J910|50": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "5082512334|MS29513-219|100": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "5082512334|AS3085-220|50": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "15072517284|GG431-2001-3|2": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "4042516551|7588717-101|1": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "30032522534|773010|2": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "30032522534|773520|10": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "13032515434|CA18203|5": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "6022514494|AS3209-153|None": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "6022514494|AS3209-019|None": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "6022514494|AS3209-111|None": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "6022514494|3030290-113|None": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "6022514494|MS9967-008|None": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "6022514494|1763711-01|None": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "26012522404|1763711-01|1": {
+      "section": "Завершен",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    }
+  }
+}
