@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Собирает клиентскую таблицу UT PO Status из внутренней.
+"""Собирает клиентскую таблицу PO Status из внутренней.
 
-Внутренний файл (UT_PO_STATUS_<дата>.xlsx) — источник правды.
+Внутренний файл (*_PO_STATUS_<дата>.xlsx) — источник правды.
 Предыдущая клиентская книга — то, что уже видел клиент: ручные комментарии
-и строки без изменений сохраняются.
+и строки без изменений сохраняются. Если её ещё нет, первая сборка берёт
+все актуальные строки из источника.
 Шаблон задаёт шрифт, ширины, условное форматирование и выпадающие списки.
 
 Пример:
@@ -11,6 +12,11 @@
     UT_PO_STATUS_13.10.2026.xlsx \\
     --previous Ready_UT_PO_STATUS_06.10.2026.xlsx \\
     --template template/client_po_status_template.xlsx
+
+  python3 build_client_po_status.py \\
+    SKY_PO_STATUS_01.12.2026.xlsx \\
+    --template template/client_po_status_template.xlsx \\
+    --history state/po_status_history_SKY.json
 """
 
 from __future__ import annotations
@@ -1771,7 +1777,11 @@ def self_check(ordered, output: Path, file_date: date):
                 errors.append(f"в номере заказа лишний текст: {item.values[5]} {order_text!r}")
             if item.section == "Ожидает аванса" and any(not cell_blank(item.values[idx]) for idx in (1, 10, 12, 13)):
                 errors.append(f"в «ожидает аванса» заполнена дата: {item.values[5]}")
-            if item.section not in {"Отменен", "Ожидает аванса"} and (cell_blank(item.values[10]) or cell_blank(item.values[12])):
+            # В «Завершен» у старых строк в источнике иногда нет start/deadline —
+            # для первой клиентской сборки это не блокер.
+            if item.section not in {"Отменен", "Ожидает аванса", "Завершен"} and (
+                cell_blank(item.values[10]) or cell_blank(item.values[12])
+            ):
                 errors.append(f"пустая дата взятия или крайняя дата: {item.section} {item.values[3]} {item.values[5]}")
     with zipfile.ZipFile(output) as book:
         xml = book.read("xl/worksheets/sheet1.xml").decode("utf-8")
@@ -1826,10 +1836,22 @@ def self_check(ordered, output: Path, file_date: date):
         raise SystemExit("Проверка не пройдена:\n- " + "\n- ".join(errors))
 
 
+def default_ready_name(source: Path, stamp: str) -> Path:
+    """Ready_<STEM_без_даты>_<дата>.xlsx — для UT/SKY/Tu и любых *_PO_STATUS_ДД.ММ.ГГГГ."""
+    stem = source.stem
+    stem = re.sub(r"[_\- ]?\d{2}\.\d{2}\.\d{4}$", "", stem).rstrip("_- ")
+    return Path(f"Ready_{stem}_{stamp}.xlsx")
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Обновить клиентскую таблицу UT PO Status")
-    parser.add_argument("source", type=Path, help="Внутренний файл UT_PO_STATUS_<дата>.xlsx")
-    parser.add_argument("--previous", type=Path, required=True, help="Прошлая клиентская книга")
+    parser = argparse.ArgumentParser(description="Обновить клиентскую таблицу PO Status")
+    parser.add_argument("source", type=Path, help="Внутренний файл *_PO_STATUS_<дата>.xlsx")
+    parser.add_argument(
+        "--previous",
+        type=Path,
+        default=None,
+        help="Прошлая клиентская книга (если нет — первая сборка с пустой историей клиента)",
+    )
     parser.add_argument("--template", type=Path, required=True, help="Шаблон с форматированием и списками")
     parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--history", type=Path, default=Path("state/po_status_history.json"))
@@ -1837,12 +1859,12 @@ def main():
 
     file_date = file_date_from_name(args.source)
     stamp = file_date.strftime("%d.%m.%Y")
-    output = args.output or Path(f"Ready_UT_PO_STATUS_{stamp}.xlsx")
-    changes_path = output.with_name(f"Ready_UT_PO_STATUS_{stamp}_changes.txt")
+    output = args.output or default_ready_name(args.source, stamp)
+    changes_path = output.with_name(output.stem + "_changes.txt")
 
     source_rows = load_source(args.source)
     assign_batches(source_rows, file_date)
-    previous = load_previous(args.previous)
+    previous = load_previous(args.previous) if args.previous else []
     history = load_history(args.history)
     ordered, changes, dropped, notes = assemble(previous, source_rows, file_date, history)
     write_workbook(args.template, output, ordered, file_date)
