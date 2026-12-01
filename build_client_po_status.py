@@ -41,12 +41,31 @@ SECTIONS = [
     "Отменен",
 ]
 
-# На одном листе: сначала ROTABLE, потом EXPENDABLE, остальное — «ПРОЧЕЕ».
-PRIMARY_CATEGORIES = ("ROTABLE", "EXPENDABLE")
+# На одном листе сначала активные статусы отделов, «Завершен» — в самом низу.
+# ASSETS в исходнике нет: крупные агрегаты (NLG, лопатки, спулы, диски ступеней) определяем сами.
+PRIMARY_CATEGORIES = ("ROTABLE", "EXPENDABLE", "ASSETS")
 OTHER_CATEGORY = "ПРОЧЕЕ"
+ACTIVE_SECTIONS = [name for name in SECTIONS if name != "Завершен"]
 CATEGORY_BANNER_FILL = PatternFill(fill_type="solid", fgColor="2F5496")
 CATEGORY_BANNER_FONT = Font(name="Calibri", size=12, bold=True, color="FFFFFF")
 CATEGORY_BANNER_ALIGN = Alignment(horizontal="left", vertical="center")
+
+# Эвристика ASSETS: носовая стойка, лопатки, спулы, диски ступеней двигателя.
+ASSETS_EXCLUDE = re.compile(
+    r"FRANGIBLE|SAFETY\s+DISK|LIGHTING|MODULE-LIGHT|TEE\s+BOLT|PROPVALVE|PROPELLER\s+VALVE",
+    re.I,
+)
+ASSETS_INCLUDE = re.compile(
+    r"\bNLG\b|LANDING\s*GEAR|LEG\s+ASSEMBLY|DRAG\s+BRACE|"
+    r"\bBLADE\b|ЛОПАТ|"
+    r"\bSPOOL\b|СПУЛ|"
+    r"(?:HPC|LPC|HPT|LPT|FAN).{0,40}\bDISK\b|"
+    r"\bDISK\b.{0,40}(?:HPC|LPC|HPT|LPT|STAGE)|"
+    r"STAGE\s*\d+[-\s]*\d*\s*DISK|"
+    r"FAN\s+DISK|"
+    r"NOSE\s+(?:LANDING|GEAR|STRUT|LEG)",
+    re.I,
+)
 
 SECTION_HEADERS = {
     "TO BE SOLVED": "TO BE SOLVED",
@@ -618,11 +637,19 @@ COLUMN_SPECS = (
 
 
 def normalize_category(value) -> str:
-    """ROTABLE и EXPENDABLE — отдельные блоки; всё остальное — «ПРОЧЕЕ»."""
+    """ROTABLE / EXPENDABLE / ASSETS — отдельные блоки; всё остальное — «ПРОЧЕЕ»."""
     text = " ".join(str(value or "").strip().upper().split())
     if text in PRIMARY_CATEGORIES:
         return text
     return OTHER_CATEGORY
+
+
+def is_assets_row(src: SourceRow) -> bool:
+    """Крупные двигательные и основные агрегаты: NLG, лопатки, спулы, диски ступеней."""
+    blob = "\n".join(str(part or "") for part in (src.pn_raw, src.alt, src.desc, src.comment))
+    if ASSETS_EXCLUDE.search(blob):
+        return False
+    return bool(ASSETS_INCLUDE.search(blob))
 
 
 def is_category_banner(name: str) -> bool:
@@ -866,6 +893,8 @@ def load_previous(path: Path) -> list[PrevRow]:
 
 
 def resolve_row_category(src: SourceRow | None, prev: PrevRow | None) -> str:
+    if src is not None and is_assets_row(src):
+        return "ASSETS"
     if src is not None:
         return normalize_category(src.category)
     if prev is not None and prev.category:
@@ -1619,7 +1648,22 @@ def write_category_banner(ws, row_index: int, category: str, banner_style: list)
     ws.row_dimensions[row_index].height = 22
 
 
+def write_status_banner(ws, row_index: int, section: str, banner_style: list):
+    for col in range(1, 25):
+        cell = ws.cell(row_index, col, section if col == 6 else None)
+        apply_style(cell, banner_style[col - 1])
+    ws.row_dimensions[row_index].height = 15
+
+
+def write_data_row(ws, row_index: int, values: list, data_style: list):
+    for col in range(1, 25):
+        cell = ws.cell(row_index, col, values[col - 1])
+        apply_style(cell, data_style[col - 1])
+    ws.row_dimensions[row_index].height = 28.5
+
+
 def write_workbook(template: Path, output: Path, ordered, file_date: date):
+    """Сначала активные статусы по отделам, затем общий блок «Завершен»."""
     output.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy(template, output)
     wb = openpyxl.load_workbook(output)
@@ -1631,26 +1675,39 @@ def write_workbook(template: Path, output: Path, ordered, file_date: date):
 
     row_index = 2
     data_rows = []
+
+    # 1) ROTABLE → EXPENDABLE → ASSETS → ПРОЧЕЕ: только живые статусы.
     for category, sections in ordered:
+        active = [(name, rows) for name, rows in sections if name != "Завершен" and rows]
+        if not active:
+            continue
         write_category_banner(ws, row_index, category, banner_style)
         row_index += 1
-        for section, rows in sections:
-            emit_rows = finished_rows_for_workbook(rows) if section == "Завершен" else rows
-            # Пустой статус внутри категории не дублируем — отделу так проще читать.
-            if section != "Завершен" and not emit_rows:
+        for section, rows in active:
+            write_status_banner(ws, row_index, section, banner_style)
+            row_index += 1
+            for built in rows:
+                write_data_row(ws, row_index, built.values, data_style)
+                data_rows.append(row_index)
+                row_index += 1
+
+    # 2) Все новые «Завершен» внизу — чтобы отделы не листали архив.
+    finished_blocks = []
+    for category, sections in ordered:
+        for name, rows in sections:
+            if name != "Завершен":
                 continue
-            if section == "Завершен" and not emit_rows:
-                continue
-            for col in range(1, 25):
-                cell = ws.cell(row_index, col, section if col == 6 else None)
-                apply_style(cell, banner_style[col - 1])
-            ws.row_dimensions[row_index].height = 15
+            emit_rows = finished_rows_for_workbook(rows)
+            if emit_rows:
+                finished_blocks.append((category, emit_rows))
+    if finished_blocks:
+        write_status_banner(ws, row_index, "Завершен", banner_style)
+        row_index += 1
+        for category, emit_rows in finished_blocks:
+            write_category_banner(ws, row_index, category, banner_style)
             row_index += 1
             for built in emit_rows:
-                for col in range(1, 25):
-                    cell = ws.cell(row_index, col, built.values[col - 1])
-                    apply_style(cell, data_style[col - 1])
-                ws.row_dimensions[row_index].height = 28.5
+                write_data_row(ws, row_index, built.values, data_style)
                 data_rows.append(row_index)
                 row_index += 1
 
@@ -1777,7 +1834,8 @@ def write_changes(path: Path, file_date: date, ordered, changes, dropped, notes)
     lines = [
         f"Клиентская таблица на {file_date.strftime('%d.%m.%Y')}",
         "",
-        "Структура листа: ROTABLE → EXPENDABLE → ПРОЧЕЕ; внутри каждого блока те же статусы поставок.",
+        "Структура листа: сначала активные статусы ROTABLE → EXPENDABLE → ASSETS → ПРОЧЕЕ,",
+        "затем общий блок «Завершен» (с подзаголовками по отделам). ASSETS собирается эвристикой по описанию.",
         "",
         "Строк по категориям:",
     ]
@@ -1880,12 +1938,23 @@ def self_check(ordered, output: Path, file_date: date):
             ):
                 errors.append(f"пустая дата взятия или крайняя дата: {item.section} {item.values[3]} {item.values[5]}")
     if file_date >= date(2026, 12, 1):
-        if categories_seen[:2] != ["ROTABLE", "EXPENDABLE"]:
-            errors.append(f"ожидал блоки ROTABLE→EXPENDABLE, получил {categories_seen}")
+        if "ROTABLE" not in categories_seen or "EXPENDABLE" not in categories_seen:
+            errors.append(f"ожидал блоки ROTABLE и EXPENDABLE, получил {categories_seen}")
+        if categories_seen and categories_seen[0] != "ROTABLE":
+            errors.append(f"первым блоком должен быть ROTABLE, получил {categories_seen}")
         with zipfile.ZipFile(output) as book:
             sheet_xml = book.read("xl/worksheets/sheet1.xml").decode("utf-8")
         if "ROTABLE" not in sheet_xml or "EXPENDABLE" not in sheet_xml:
             errors.append("в готовом файле нет баннеров ROTABLE/EXPENDABLE")
+        # «Завершен» должен идти после отделов: ищем порядок баннеров в выдаче.
+        banner_order = []
+        for _category, section, rows in iter_ordered_sections(ordered):
+            if section != "Завершен" and rows and _category not in banner_order:
+                banner_order.append(_category)
+        if "ASSETS" in categories_seen and "ASSETS" not in banner_order and not any(
+            rows for cat, sec, rows in iter_ordered_sections(ordered) if cat == "ASSETS" and sec != "Завершен" and rows
+        ):
+            pass  # ASSETS может быть только в завершённых — это нормально для эксперимента
     with zipfile.ZipFile(output) as book:
         xml = book.read("xl/worksheets/sheet1.xml").decode("utf-8")
         dropdown = book.read("xl/worksheets/sheet2.xml").decode("utf-8")

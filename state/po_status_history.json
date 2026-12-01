@@ -74,24 +74,6 @@
       "last_planned_change": "2026-12-01",
       "dates_locked": false
     },
-    "23102611345|D22698500-7|1": {
-      "section": "Принят в работу",
-      "category": "ROTABLE",
-      "planned": "07.12.2026",
-      "comment_kind": "",
-      "point_date_changes": 0,
-      "last_planned_change": "",
-      "dates_locked": false
-    },
-    "23102611345|D22703500-3|1": {
-      "section": "Принят в работу",
-      "category": "ROTABLE",
-      "planned": "07.12.2026",
-      "comment_kind": "",
-      "point_date_changes": 0,
-      "last_planned_change": "",
-      "dates_locked": false
-    },
     "20102615255|335-265-150-0|1": {
       "section": "Принят в работу",
       "category": "ROTABLE",
@@ -250,7 +232,7 @@
       "category": "ROTABLE",
       "planned": "04.12.2026",
       "comment_kind": "delay",
-      "point_date_changes": 3,
+      "point_date_changes": 4,
       "last_planned_change": "2026-12-01",
       "dates_locked": false
     },
@@ -398,15 +380,6 @@
       "last_planned_change": "",
       "dates_locked": false
     },
-    "30032612565|2100M96P05|1": {
-      "section": "Завершен",
-      "category": "ROTABLE",
-      "planned": "",
-      "comment_kind": "manual",
-      "point_date_changes": 0,
-      "last_planned_change": "",
-      "dates_locked": false
-    },
     "19052614485|141A4810-56|1": {
       "section": "Завершен",
       "category": "ROTABLE",
@@ -462,15 +435,6 @@
       "dates_locked": false
     },
     "27072610325|285A1300-1|1": {
-      "section": "Завершен",
-      "category": "ROTABLE",
-      "planned": "",
-      "comment_kind": "manual",
-      "point_date_changes": 0,
-      "last_planned_change": "",
-      "dates_locked": false
-    },
-    "30032612565|2100M96P05|79": {
       "section": "Завершен",
       "category": "ROTABLE",
       "planned": "",
@@ -632,15 +596,6 @@
       "last_planned_change": "",
       "dates_locked": false
     },
-    "24022610495|9373M34P03|87": {
-      "section": "Завершен",
-      "category": "ROTABLE",
-      "planned": "",
-      "comment_kind": "manual",
-      "point_date_changes": 0,
-      "last_planned_change": "",
-      "dates_locked": false
-    },
     "21052613335|10-631045-2|2": {
       "section": "Завершен",
       "category": "ROTABLE",
@@ -749,15 +704,6 @@
       "last_planned_change": "",
       "dates_locked": false
     },
-    "17032614455|2084M33P02|72": {
-      "section": "Завершен",
-      "category": "ROTABLE",
-      "planned": "",
-      "comment_kind": "manual",
-      "point_date_changes": 0,
-      "last_planned_change": "",
-      "dates_locked": false
-    },
     "6102514202|TY1878-22|1": {
       "section": "Завершен",
       "category": "ROTABLE",
@@ -777,15 +723,6 @@
       "dates_locked": false
     },
     "2104616165|6237M118A|1": {
-      "section": "Завершен",
-      "category": "ROTABLE",
-      "planned": "",
-      "comment_kind": "manual",
-      "point_date_changes": 0,
-      "last_planned_change": "",
-      "dates_locked": false
-    },
-    "9022616325|K289P07|2": {
       "section": "Завершен",
       "category": "ROTABLE",
       "planned": "",
@@ -1181,15 +1118,6 @@
       "last_planned_change": "",
       "dates_locked": false
     },
-    "30102509202|1590M29G01|1": {
-      "section": "Завершен",
-      "category": "ROTABLE",
-      "planned": "",
-      "comment_kind": "manual",
-      "point_date_changes": 0,
-      "last_planned_change": "",
-      "dates_locked": false
-    },
     "22092515502|61-36-2|1": {
       "section": "Завершен",
       "category": "ROTABLE",
@@ -1254,15 +1182,6 @@
       "dates_locked": false
     },
     "11092612015|0851CM-2|1": {
-      "section": "Завершен",
-      "category": "ROTABLE",
-      "planned": "",
-      "comment_kind": "",
-      "point_date_changes": 0,
-      "last_planned_change": "",
-      "dates_locked": false
-    },
-    "7102613425|2116M23P01|1": {
       "section": "Завершен",
       "category": "ROTABLE",
       "planned": "",
@@ -1379,33 +1298,6 @@
       "last_planned_change": "",
       "dates_locked": false
     },
-    "19062511405|2100M96P05|38": {
-      "section": "Завершен",
-      "category": "ROTABLE",
-      "planned": "",
-      "comment_kind": "",
-      "point_date_changes": 0,
-      "last_planned_change": "",
-      "dates_locked": false
-    },
-    "19062511405|2100M96P05|33": {
-      "section": "Завершен",
-      "category": "ROTABLE",
-      "planned": "",
-      "comment_kind": "",
-      "point_date_changes": 0,
-      "last_planned_change": "",
-      "dates_locked": false
-    },
-    "19062511405|2100M96P05|9": {
-      "section": "Завершен",
-      "category": "ROTABLE",
-      "planned": "",
-      "comment_kind": "",
-      "point_date_changes": 0,
-      "last_planned_change": "",
-      "dates_locked": false
-    },
     "4072514202|A2979-3|1": {
       "section": "Завершен",
       "category": "ROTABLE",
@@ -1497,15 +1389,6 @@
       "dates_locked": false
     },
     "24042512502|41F9002|1": {
-      "section": "Завершен",
-      "category": "ROTABLE",
-      "planned": "",
-      "comment_kind": "",
-      "point_date_changes": 0,
-      "last_planned_change": "",
-      "dates_locked": false
-    },
-    "21042514355|1338M51P02|16": {
       "section": "Завершен",
       "category": "ROTABLE",
       "planned": "",
@@ -3954,15 +3837,6 @@
       "dates_locked": false
     },
     "23012611502|9232M90P18|2": {
-      "section": "Завершен",
-      "category": "EXPENDABLE",
-      "planned": "",
-      "comment_kind": "manual",
-      "point_date_changes": 0,
-      "last_planned_change": "",
-      "dates_locked": false
-    },
-    "23012611502|1782M85G01|9": {
       "section": "Завершен",
       "category": "EXPENDABLE",
       "planned": "",
@@ -7534,6 +7408,132 @@
       "point_date_changes": 0,
       "last_planned_change": "",
       "dates_locked": true
+    },
+    "23102611345|D22698500-7|1": {
+      "section": "Принят в работу",
+      "category": "ASSETS",
+      "planned": "07.12.2026",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "23102611345|D22703500-3|1": {
+      "section": "Принят в работу",
+      "category": "ASSETS",
+      "planned": "07.12.2026",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "30032612565|2100M96P05|1": {
+      "section": "Завершен",
+      "category": "ASSETS",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "30032612565|2100M96P05|79": {
+      "section": "Завершен",
+      "category": "ASSETS",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "24022610495|9373M34P03|87": {
+      "section": "Завершен",
+      "category": "ASSETS",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "17032614455|2084M33P02|72": {
+      "section": "Завершен",
+      "category": "ASSETS",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "9022616325|K289P07|2": {
+      "section": "Завершен",
+      "category": "ASSETS",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "23012611502|1782M85G01|9": {
+      "section": "Завершен",
+      "category": "ASSETS",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "30102509202|1590M29G01|1": {
+      "section": "Завершен",
+      "category": "ASSETS",
+      "planned": "",
+      "comment_kind": "manual",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "7102613425|2116M23P01|1": {
+      "section": "Завершен",
+      "category": "ASSETS",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "19062511405|2100M96P05|38": {
+      "section": "Завершен",
+      "category": "ASSETS",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "19062511405|2100M96P05|33": {
+      "section": "Завершен",
+      "category": "ASSETS",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "19062511405|2100M96P05|9": {
+      "section": "Завершен",
+      "category": "ASSETS",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
+    },
+    "21042514355|1338M51P02|16": {
+      "section": "Завершен",
+      "category": "ASSETS",
+      "planned": "",
+      "comment_kind": "",
+      "point_date_changes": 0,
+      "last_planned_change": "",
+      "dates_locked": false
     },
     "1102611065|314U2200-23|1": {
       "section": "Требует внимания",
