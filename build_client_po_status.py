@@ -27,6 +27,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import openpyxl
+from openpyxl.styles import Alignment, Font, PatternFill
 
 SECTIONS = [
     "Ожидает аванса",
@@ -39,6 +40,13 @@ SECTIONS = [
     "Завершен",
     "Отменен",
 ]
+
+# На одном листе: сначала ROTABLE, потом EXPENDABLE, остальное — «ПРОЧЕЕ».
+PRIMARY_CATEGORIES = ("ROTABLE", "EXPENDABLE")
+OTHER_CATEGORY = "ПРОЧЕЕ"
+CATEGORY_BANNER_FILL = PatternFill(fill_type="solid", fgColor="2F5496")
+CATEGORY_BANNER_FONT = Font(name="Calibri", size=12, bold=True, color="FFFFFF")
+CATEGORY_BANNER_ALIGN = Alignment(horizontal="left", vertical="center")
 
 SECTION_HEADERS = {
     "TO BE SOLVED": "TO BE SOLVED",
@@ -88,6 +96,7 @@ class SourceRow:
     on_hold: bool
     row_color: str | None = None
     serial: object = None
+    category: str = OTHER_CATEGORY
     batch_planned: date | None = None
     batch_comment: str | None = None
 
@@ -100,6 +109,7 @@ class PrevRow:
     inv: str
     pn: str
     qty: object
+    category: str = OTHER_CATEGORY
 
 
 @dataclass
@@ -592,6 +602,7 @@ COLUMN_SPECS = (
     ("alt", ("alt",)),
     ("desc", ("description", "описан")),
     ("qty", ("qty", "колич")),
+    ("category", ("category", "категор")),
     ("start", ("взят в работу",)),
     ("lead", ("дней на поставку",)),
     ("deadline", ("крайняя дата",)),
@@ -604,6 +615,25 @@ COLUMN_SPECS = (
     ("awb", ("awb",)),
     ("arrival", ("ожидаемая дата", "прихода")),
 )
+
+
+def normalize_category(value) -> str:
+    """ROTABLE и EXPENDABLE — отдельные блоки; всё остальное — «ПРОЧЕЕ»."""
+    text = " ".join(str(value or "").strip().upper().split())
+    if text in PRIMARY_CATEGORIES:
+        return text
+    return OTHER_CATEGORY
+
+
+def is_category_banner(name: str) -> bool:
+    text = str(name or "").strip().upper()
+    return text in PRIMARY_CATEGORIES or text in {OTHER_CATEGORY, "GSE/TOOL", "KIT", "FEET", "CONSUMABLE"}
+
+
+def category_sort_key(name: str) -> tuple:
+    order = {cat: idx for idx, cat in enumerate(PRIMARY_CATEGORIES)}
+    order[OTHER_CATEGORY] = len(PRIMARY_CATEGORIES)
+    return (order.get(name, 50), name)
 
 
 def header_columns(ws) -> dict[str, int]:
@@ -790,6 +820,7 @@ def load_source(path: Path) -> list[SourceRow]:
             on_hold=is_on_hold(awb, arrival, comment),
             row_color=cell_fill(ws.cell(index, cols["invoice"])),
             serial=display_code(cell(index, "serial")),
+            category=normalize_category(cell(index, "category")),
         )
         rows.append(item)
     return drop_shadow_duplicates(rows)
@@ -810,10 +841,15 @@ def load_previous(path: Path) -> list[PrevRow]:
         invoice = ws.cell(index, 4).value
         if invoice in (None, ""):
             continue
+        category = OTHER_CATEGORY
         section = ""
         for banner_row, name in banners:
-            if banner_row < index:
+            if banner_row >= index:
+                break
+            if name in SECTIONS:
                 section = name
+            elif is_category_banner(name):
+                category = normalize_category(name)
         values = [ws.cell(index, col).value for col in range(1, 25)]
         rows.append(
             PrevRow(
@@ -823,9 +859,18 @@ def load_previous(path: Path) -> list[PrevRow]:
                 inv=norm_inv(invoice),
                 pn=norm_pn(ws.cell(index, 6).value),
                 qty=norm_qty(ws.cell(index, 9).value),
+                category=category,
             )
         )
     return rows
+
+
+def resolve_row_category(src: SourceRow | None, prev: PrevRow | None) -> str:
+    if src is not None:
+        return normalize_category(src.category)
+    if prev is not None and prev.category:
+        return normalize_category(prev.category)
+    return OTHER_CATEGORY
 
 
 def market_section(src: SourceRow, file_date: date) -> tuple[str, str]:
@@ -1445,6 +1490,7 @@ class BuiltRow:
     values: list
     group: int
     order: int
+    category: str = OTHER_CATEGORY
     change: str | None = None
     rule: str = ""
     key: str = ""
@@ -1453,7 +1499,7 @@ class BuiltRow:
 
 def assemble(previous, source_rows, file_date, history):
     matched, unmatched = match_sources(previous, source_rows)
-    buckets = {name: [] for name in SECTIONS}
+    buckets: dict[str, dict[str, list[BuiltRow]]] = defaultdict(lambda: {name: [] for name in SECTIONS})
     changes = []
     dropped = []
     notes = []
@@ -1475,7 +1521,7 @@ def assemble(previous, source_rows, file_date, history):
             continue
         if decision.action == "keep" or decision.section is None:
             decision.section = prev.section if decision.section is None else decision.section
-        if decision.section not in buckets:
+        if decision.section not in SECTIONS:
             decision.section = prev.section
         decision.lock_dates = should_lock_dates(prev, history)
         if src and src.batch_planned and decision.section == "В транзите":
@@ -1486,17 +1532,19 @@ def assemble(previous, source_rows, file_date, history):
         hist["dates_locked"] = bool(decision.lock_dates)
         change = describe_change(prev, decision.section, values, decision.rule)
         group = 0 if prev.section == decision.section else 1
+        category = resolve_row_category(src, prev)
         row = BuiltRow(
             section=decision.section,
             values=values,
             group=group,
             order=order,
+            category=category,
             change=change,
             rule=decision.rule,
             key=history_key(norm_inv(values[3]), norm_pn(values[5]), values[8]),
             hist=hist,
         )
-        buckets[decision.section].append(row)
+        buckets[category][decision.section].append(row)
         if change:
             changes.append(change)
         order += 1
@@ -1515,35 +1563,60 @@ def assemble(previous, source_rows, file_date, history):
         polish_client_row(values)
         hist["dates_locked"] = False
         change = describe_change(None, decision.section, values, decision.rule)
+        category = resolve_row_category(src, None)
         row = BuiltRow(
             section=decision.section,
             values=values,
             group=2,
             order=order,
+            category=category,
             change=change,
             rule=decision.rule,
             key=history_key(norm_inv(values[3]), norm_pn(values[5]), values[8]),
             hist=hist,
         )
-        buckets[decision.section].append(row)
+        buckets[category][decision.section].append(row)
         if change:
             changes.append(change)
         order += 1
 
     ordered = []
-    for name in SECTIONS:
-        # В «Завершен» новые FINISHED сверху — их удобно копировать в онлайн-таблицу.
-        if name == "Завершен":
-            rows = sorted(buckets[name], key=lambda item: (0 if item.group == 2 else 1, item.group, item.order))
-        else:
-            rows = sorted(buckets[name], key=lambda item: (item.group, item.order))
-        ordered.append((name, rows))
+    for category in sorted(buckets.keys(), key=category_sort_key):
+        section_rows = []
+        for name in SECTIONS:
+            rows = buckets[category][name]
+            # В «Завершен» новые FINISHED сверху — их удобно копировать в онлайн-таблицу.
+            if name == "Завершен":
+                rows = sorted(rows, key=lambda item: (0 if item.group == 2 else 1, item.group, item.order))
+            else:
+                rows = sorted(rows, key=lambda item: (item.group, item.order))
+            section_rows.append((name, rows))
+        # Пустой блок категории не пишем.
+        if any(rows for _name, rows in section_rows):
+            ordered.append((category, section_rows))
     return ordered, changes, dropped, notes
 
 
 def finished_rows_for_workbook(rows: list[BuiltRow]) -> list[BuiltRow]:
     """В готовый файл в «Завершен» пишем только новые или только что перешедшие туда строки."""
     return [item for item in rows if item.group != 0]
+
+
+def iter_ordered_sections(ordered):
+    for category, sections in ordered:
+        for section, rows in sections:
+            yield category, section, rows
+
+
+def write_category_banner(ws, row_index: int, category: str, banner_style: list):
+    for col in range(1, 25):
+        cell = ws.cell(row_index, col, category if col == 6 else None)
+        apply_style(cell, banner_style[col - 1])
+        cell.fill = CATEGORY_BANNER_FILL
+        if col == 6:
+            cell.font = CATEGORY_BANNER_FONT
+            cell.alignment = CATEGORY_BANNER_ALIGN
+    ws.row_dimensions[row_index].height = 22
 
 
 def write_workbook(template: Path, output: Path, ordered, file_date: date):
@@ -1558,20 +1631,28 @@ def write_workbook(template: Path, output: Path, ordered, file_date: date):
 
     row_index = 2
     data_rows = []
-    for section, rows in ordered:
-        emit_rows = finished_rows_for_workbook(rows) if section == "Завершен" else rows
-        for col in range(1, 25):
-            cell = ws.cell(row_index, col, section if col == 6 else None)
-            apply_style(cell, banner_style[col - 1])
-        ws.row_dimensions[row_index].height = 15
+    for category, sections in ordered:
+        write_category_banner(ws, row_index, category, banner_style)
         row_index += 1
-        for built in emit_rows:
+        for section, rows in sections:
+            emit_rows = finished_rows_for_workbook(rows) if section == "Завершен" else rows
+            # Пустой статус внутри категории не дублируем — отделу так проще читать.
+            if section != "Завершен" and not emit_rows:
+                continue
+            if section == "Завершен" and not emit_rows:
+                continue
             for col in range(1, 25):
-                cell = ws.cell(row_index, col, built.values[col - 1])
-                apply_style(cell, data_style[col - 1])
-            ws.row_dimensions[row_index].height = 28.5
-            data_rows.append(row_index)
+                cell = ws.cell(row_index, col, section if col == 6 else None)
+                apply_style(cell, banner_style[col - 1])
+            ws.row_dimensions[row_index].height = 15
             row_index += 1
+            for built in emit_rows:
+                for col in range(1, 25):
+                    cell = ws.cell(row_index, col, built.values[col - 1])
+                    apply_style(cell, data_style[col - 1])
+                ws.row_dimensions[row_index].height = 28.5
+                data_rows.append(row_index)
+                row_index += 1
 
     last_row = max(row_index - 1, 2)
     ws.auto_filter.ref = f"A1:X{last_row}"
@@ -1658,12 +1739,13 @@ def compact_sqref(column: str, rows: list[int]) -> str:
 
 def save_history(path: Path, ordered, file_date: date, source_name: str):
     rows = {}
-    for _section, items in ordered:
+    for category, _section, items in iter_ordered_sections(ordered):
         for item in items:
             if not item.key:
                 continue
             payload = {
                 "section": item.section,
+                "category": category,
                 "planned": item.hist.get("planned") or norm_text(item.values[1]),
                 "comment_kind": item.hist.get("comment_kind") or "",
                 "point_date_changes": item.hist.get("point_date_changes") or 0,
@@ -1683,16 +1765,31 @@ def save_history(path: Path, ordered, file_date: date, source_name: str):
 
 
 def write_changes(path: Path, file_date: date, ordered, changes, dropped, notes):
-    counts = {name: len(rows) for name, rows in ordered}
+    counts = {name: 0 for name in SECTIONS}
     finished_emit = 0
-    for name, rows in ordered:
-        if name == "Завершен":
-            finished_emit = len(finished_rows_for_workbook(rows))
+    by_category = {}
+    for category, section, rows in iter_ordered_sections(ordered):
+        counts[section] = counts.get(section, 0) + len(rows)
+        by_category.setdefault(category, {name: 0 for name in SECTIONS})
+        by_category[category][section] += len(rows)
+        if section == "Завершен":
+            finished_emit += len(finished_rows_for_workbook(rows))
     lines = [
         f"Клиентская таблица на {file_date.strftime('%d.%m.%Y')}",
         "",
-        "Строк по разделам:",
+        "Структура листа: ROTABLE → EXPENDABLE → ПРОЧЕЕ; внутри каждого блока те же статусы поставок.",
+        "",
+        "Строк по категориям:",
     ]
+    for category in sorted(by_category.keys(), key=category_sort_key):
+        total = sum(by_category[category].values())
+        lines.append(f"  {category}: {total}")
+        for name in SECTIONS:
+            n = by_category[category].get(name, 0)
+            if n:
+                lines.append(f"    {name}: {n}")
+    lines.append("")
+    lines.append("Строк по разделам (все категории):")
     for name in SECTIONS:
         if name == "Завершен":
             lines.append(
@@ -1729,7 +1826,7 @@ def write_changes(path: Path, file_date: date, ordered, changes, dropped, notes)
 
 def self_check(ordered, output: Path, file_date: date):
     index = {}
-    for section, rows in ordered:
+    for _category, section, rows in iter_ordered_sections(ordered):
         for item in rows:
             index[(norm_inv(item.values[3]), norm_pn(item.values[5]))] = (section, item.values)
     errors = []
@@ -1758,9 +1855,16 @@ def self_check(ordered, output: Path, file_date: date):
                 errors.append(f"нет строки {key}")
             elif found[0] != section:
                 errors.append(f"{key}: ожидался раздел {section}, получен {found[0]}")
-    if ("", "622-6263-003") in {(norm_pn(v[5]),) for _s, rows in ordered for v in [r.values for r in rows]}:
+    if ("", "622-6263-003") in {
+        (norm_pn(v[5]),)
+        for _c, _s, rows in iter_ordered_sections(ordered)
+        for v in [r.values for r in rows]
+    }:
         errors.append("ON HOLD попал в таблицу")
-    for _section, rows in ordered:
+    categories_seen = []
+    for category, _section, rows in iter_ordered_sections(ordered):
+        if category not in categories_seen:
+            categories_seen.append(category)
         for item in rows:
             if is_warranty_text(*item.values[:20]):
                 errors.append(f"гарантия в выдаче: {item.values[3]} {item.values[5]}")
@@ -1771,8 +1875,17 @@ def self_check(ordered, output: Path, file_date: date):
                 errors.append(f"в номере заказа лишний текст: {item.values[5]} {order_text!r}")
             if item.section == "Ожидает аванса" and any(not cell_blank(item.values[idx]) for idx in (1, 10, 12, 13)):
                 errors.append(f"в «ожидает аванса» заполнена дата: {item.values[5]}")
-            if item.section not in {"Отменен", "Ожидает аванса"} and (cell_blank(item.values[10]) or cell_blank(item.values[12])):
+            if item.section not in {"Отменен", "Ожидает аванса", "Завершен"} and (
+                cell_blank(item.values[10]) or cell_blank(item.values[12])
+            ):
                 errors.append(f"пустая дата взятия или крайняя дата: {item.section} {item.values[3]} {item.values[5]}")
+    if file_date >= date(2026, 12, 1):
+        if categories_seen[:2] != ["ROTABLE", "EXPENDABLE"]:
+            errors.append(f"ожидал блоки ROTABLE→EXPENDABLE, получил {categories_seen}")
+        with zipfile.ZipFile(output) as book:
+            sheet_xml = book.read("xl/worksheets/sheet1.xml").decode("utf-8")
+        if "ROTABLE" not in sheet_xml or "EXPENDABLE" not in sheet_xml:
+            errors.append("в готовом файле нет баннеров ROTABLE/EXPENDABLE")
     with zipfile.ZipFile(output) as book:
         xml = book.read("xl/worksheets/sheet1.xml").decode("utf-8")
         dropdown = book.read("xl/worksheets/sheet2.xml").decode("utf-8")
