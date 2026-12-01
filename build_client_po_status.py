@@ -45,7 +45,9 @@ SECTIONS = [
 # ASSETS в исходнике нет: крупные агрегаты (NLG, лопатки, спулы, диски ступеней) определяем сами.
 PRIMARY_CATEGORIES = ("ROTABLE", "EXPENDABLE", "ASSETS")
 OTHER_CATEGORY = "ПРОЧЕЕ"
-ACTIVE_SECTIONS = [name for name in SECTIONS if name != "Завершен"]
+# В блоках отделов только актуальные заказы; закрытые уходят вниз листа.
+CLOSED_SECTIONS = ("Завершен", "Отменен")
+ACTIVE_SECTIONS = [name for name in SECTIONS if name not in CLOSED_SECTIONS]
 CATEGORY_BANNER_FILL = PatternFill(fill_type="solid", fgColor="2F5496")
 CATEGORY_BANNER_FONT = Font(name="Calibri", size=12, bold=True, color="FFFFFF")
 CATEGORY_BANNER_ALIGN = Alignment(horizontal="left", vertical="center")
@@ -1663,7 +1665,7 @@ def write_data_row(ws, row_index: int, values: list, data_style: list):
 
 
 def write_workbook(template: Path, output: Path, ordered, file_date: date):
-    """Сначала активные статусы по отделам, затем общий блок «Завершен»."""
+    """Сверху только актуальные заказы по отделам; «Завершен» и «Отменен» — один общий низ."""
     output.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy(template, output)
     wb = openpyxl.load_workbook(output)
@@ -1676,9 +1678,10 @@ def write_workbook(template: Path, output: Path, ordered, file_date: date):
     row_index = 2
     data_rows = []
 
-    # 1) ROTABLE → EXPENDABLE → ASSETS → ПРОЧЕЕ: только живые статусы.
+    # 1) Отделы: только актуальные статусы, без «Завершен» и «Отменен».
     for category, sections in ordered:
-        active = [(name, rows) for name, rows in sections if name != "Завершен" and rows]
+        section_map = {name: rows for name, rows in sections}
+        active = [(name, section_map.get(name) or []) for name in ACTIVE_SECTIONS if section_map.get(name)]
         if not active:
             continue
         write_category_banner(ws, row_index, category, banner_style)
@@ -1691,25 +1694,26 @@ def write_workbook(template: Path, output: Path, ordered, file_date: date):
                 data_rows.append(row_index)
                 row_index += 1
 
-    # 2) Все новые «Завершен» внизу — чтобы отделы не листали архив.
-    finished_blocks = []
-    for category, sections in ordered:
+    # 2) Общий низ: все закрытые строки одним куском, без нарезки по отделам.
+    closed_rows = {name: [] for name in CLOSED_SECTIONS}
+    for _category, sections in ordered:
         for name, rows in sections:
-            if name != "Завершен":
-                continue
-            emit_rows = finished_rows_for_workbook(rows)
-            if emit_rows:
-                finished_blocks.append((category, emit_rows))
-    if finished_blocks:
-        write_status_banner(ws, row_index, "Завершен", banner_style)
+            if name == "Завершен":
+                closed_rows["Завершен"].extend(finished_rows_for_workbook(rows))
+            elif name == "Отменен":
+                closed_rows["Отменен"].extend(rows)
+    for section in CLOSED_SECTIONS:
+        rows = closed_rows[section]
+        if not rows:
+            continue
+        # Свежие сверху, чтобы новые закрытия было проще копировать.
+        rows = sorted(rows, key=lambda item: (0 if item.group == 2 else 1, item.group, item.order))
+        write_status_banner(ws, row_index, section, banner_style)
         row_index += 1
-        for category, emit_rows in finished_blocks:
-            write_category_banner(ws, row_index, category, banner_style)
+        for built in rows:
+            write_data_row(ws, row_index, built.values, data_style)
+            data_rows.append(row_index)
             row_index += 1
-            for built in emit_rows:
-                write_data_row(ws, row_index, built.values, data_style)
-                data_rows.append(row_index)
-                row_index += 1
 
     last_row = max(row_index - 1, 2)
     ws.auto_filter.ref = f"A1:X{last_row}"
@@ -1834,8 +1838,8 @@ def write_changes(path: Path, file_date: date, ordered, changes, dropped, notes)
     lines = [
         f"Клиентская таблица на {file_date.strftime('%d.%m.%Y')}",
         "",
-        "Структура листа: сначала активные статусы ROTABLE → EXPENDABLE → ASSETS → ПРОЧЕЕ,",
-        "затем общий блок «Завершен» (с подзаголовками по отделам). ASSETS собирается эвристикой по описанию.",
+        "Структура листа: сверху актуальные заказы ROTABLE → EXPENDABLE → ASSETS → ПРОЧЕЕ,",
+        "внизу общие «Завершен» и «Отменен» без нарезки по отделам. ASSETS — эвристика по описанию.",
         "",
         "Строк по категориям:",
     ]
