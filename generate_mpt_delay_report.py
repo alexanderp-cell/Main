@@ -1038,7 +1038,7 @@ def render_html(
 """
         )
 
-    img_bg = data_uri("southwest-737.jpg")
+    img_bg = data_uri("united-b787.jpg")
     new_perms_n = len(new_perms)
     new_perms_block = f"""
 <details class="group new-perms-group" id="new-perms">
@@ -1313,7 +1313,7 @@ tbody tr:hover {{ background:#f5faf0; }}
 
   <div class="footer">
     Источники: ТАЗ · Брокерские заявки (Списки на МПТ) · Перечни зап. частей 0% НДС (ФЭИ/ЛР/МЕТЕОР 2025–2026).
-    Self-contained HTML · фон: Southwest Airlines Boeing 737-800 (N8644C), Wikimedia Commons · открывается локально без интернета.
+    Self-contained HTML · фон: United Airlines Boeing 787-9 (N24980), Wikimedia Commons · открывается локально без интернета.
   </div>
 </div>
 <script>
