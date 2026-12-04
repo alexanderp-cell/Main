@@ -1038,7 +1038,7 @@ def render_html(
 """
         )
 
-    img_bg = data_uri("united-b787.jpg")
+    img_bg = data_uri("china-southern.jpg")
     new_perms_n = len(new_perms)
     new_perms_block = f"""
 <details class="group new-perms-group" id="new-perms">
@@ -1070,7 +1070,7 @@ def render_html(
   --accent-deep:#5f9a1f;
   --lime:#c6e37a;
   --sky:#e8f3df;
-  --card:rgba(255,255,255,.94);
+  --card:rgba(255,255,255,.82);
   --ink:#14241a;
   --muted:#5b6f60;
   --line:#c9d9be;
@@ -1084,13 +1084,14 @@ body {{
   font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   color:var(--ink);
   min-height:100vh;
-  background-color: #0d2a1f;
+  background-color: #1a3d55;
   background-image:
-    linear-gradient(180deg, rgba(13,42,31,.78) 0%, rgba(13,42,31,.58) 180px, rgba(232,243,223,.93) 420px, rgba(232,243,223,.97) 100%),
+    linear-gradient(180deg, rgba(13,42,31,.42) 0%, rgba(13,42,31,.18) 220px, rgba(232,243,223,.42) 480px, rgba(232,243,223,.55) 100%),
     url('{img_bg}');
   background-size: cover;
-  background-position: center top;
+  background-position: center 38%;
   background-attachment: fixed;
+  background-repeat: no-repeat;
   line-height:1.45;
 }}
 .wrap {{ max-width:1400px; margin:0 auto; padding:24px 16px 64px; }}
@@ -1099,14 +1100,14 @@ body {{
   border-radius:14px;
   overflow:hidden;
   margin-bottom:18px;
-  min-height:220px;
-  border:1px solid rgba(255,255,255,.22);
+  min-height:260px;
+  border:1px solid rgba(255,255,255,.28);
   box-shadow: 0 18px 40px rgba(0,0,0,.28);
   background:
-    linear-gradient(115deg, rgba(13,42,31,.90) 0%, rgba(13,42,31,.48) 50%, rgba(140,198,63,.28) 100%),
+    linear-gradient(115deg, rgba(13,42,31,.72) 0%, rgba(13,42,31,.28) 48%, rgba(140,198,63,.18) 100%),
     url('{img_bg}');
   background-size: cover;
-  background-position: center 42%;
+  background-position: center 45%;
   color:#fff;
   display:flex; align-items:flex-end;
 }}
@@ -1119,9 +1120,9 @@ body {{
 }}
 .hero h1 {{
   font-size:34px; margin:0 0 8px; font-weight:800; letter-spacing:.01em;
-  text-shadow: 0 2px 18px rgba(0,0,0,.35);
+  text-shadow: 0 2px 18px rgba(0,0,0,.45);
 }}
-.sub {{ color:rgba(255,255,255,.88); font-size:14px; max-width:920px; }}
+.sub {{ color:rgba(255,255,255,.92); font-size:14px; max-width:920px; text-shadow:0 1px 8px rgba(0,0,0,.35); }}
 .hero-actions {{ margin-top:16px; display:flex; flex-wrap:wrap; gap:10px; }}
 .hero-btn {{
   display:inline-block; text-decoration:none; color:#0d2a1f;
@@ -1134,18 +1135,19 @@ body {{
 h2 {{
   font-size:18px; margin:26px 0 12px; color:var(--navy);
   letter-spacing:.04em; text-transform:uppercase;
+  text-shadow: 0 1px 0 rgba(255,255,255,.65);
 }}
 .card {{
-  background:var(--card); border:1px solid var(--line);
+  background:var(--card); border:1px solid rgba(201,217,190,.85);
   border-radius:12px; padding:18px 18px 10px;
-  box-shadow: 0 10px 28px rgba(13,42,31,.08);
-  backdrop-filter: blur(6px);
+  box-shadow: 0 10px 28px rgba(13,42,31,.10);
+  backdrop-filter: blur(8px);
 }}
 .kpi-grid {{
   display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; margin:12px 0 14px;
 }}
 .kpi {{
-  background:linear-gradient(180deg, #ffffff, #f4f9ef);
+  background:linear-gradient(180deg, rgba(255,255,255,.92), rgba(244,249,239,.88));
   border:1px solid var(--line); border-radius:10px; padding:12px 12px 14px;
   display:flex; flex-direction:column; gap:4px; min-height:96px;
   text-decoration:none; color:inherit;
@@ -1159,26 +1161,27 @@ a.kpi.kpi-empty {{ opacity:.55; cursor:default; pointer-events:none; }}
 .muted {{ color:var(--muted); font-size:12px; margin-top:4px; }}
 .tabs {{ display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 14px; }}
 .tabs a {{
-  text-decoration:none; color:var(--navy); background:rgba(255,255,255,.92);
+  text-decoration:none; color:var(--navy); background:rgba(255,255,255,.88);
   border:1px solid var(--line); padding:8px 12px; font-size:13px; font-weight:700;
-  border-radius:8px;
+  border-radius:8px; backdrop-filter: blur(4px);
 }}
 .tabs a:hover {{ background:#fff; border-color:var(--accent-deep); color:var(--accent-deep); }}
 details.group {{
-  background:var(--card); border:1px solid var(--line);
+  background:var(--card); border:1px solid rgba(201,217,190,.85);
   margin:12px 0; overflow:visible; border-radius:12px;
-  box-shadow: 0 8px 22px rgba(13,42,31,.07);
+  box-shadow: 0 8px 22px rgba(13,42,31,.08);
   scroll-margin-top: 16px;
+  backdrop-filter: blur(8px);
 }}
 details.group.status-group summary {{
-  background: linear-gradient(90deg, var(--accent) 0 10px, #fff 10px);
+  background: linear-gradient(90deg, var(--accent) 0 10px, rgba(255,255,255,.9) 10px);
 }}
 details.group.new-perms-group summary {{
-  background: linear-gradient(90deg, var(--accent-deep) 0 10px, #fff 10px);
+  background: linear-gradient(90deg, var(--accent-deep) 0 10px, rgba(255,255,255,.9) 10px);
 }}
 details.group summary {{
   cursor:pointer; list-style:none; padding:14px 16px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;
-  background: linear-gradient(90deg, var(--navy) 0 10px, #fff 10px);
+  background: linear-gradient(90deg, var(--navy) 0 10px, rgba(255,255,255,.9) 10px);
   border-radius:12px 12px 0 0;
 }}
 details.group summary::-webkit-details-marker {{ display:none; }}
@@ -1187,10 +1190,10 @@ details.group summary::-webkit-details-marker {{ display:none; }}
   font-size:12px; background:#eef6e6; border:1px solid var(--line); color:var(--navy);
   padding:4px 10px; font-weight:700; border-radius:999px;
 }}
-.group-body {{ padding:0 14px 16px; border-top:1px solid var(--line); overflow:visible; background:#fbfdf8; }}
+.group-body {{ padding:0 14px 16px; border-top:1px solid var(--line); overflow:visible; background:rgba(251,253,248,.88); }}
 #by-status {{ scroll-margin-top: 12px; }}
 #new-perms {{ scroll-margin-top: 16px; }}
-table {{ width:100%; border-collapse:separate; border-spacing:0; font-size:12.5px; border:1px solid var(--line); table-layout:fixed; background:#fff; border-radius:8px; overflow:hidden; }}
+table {{ width:100%; border-collapse:separate; border-spacing:0; font-size:12.5px; border:1px solid var(--line); table-layout:fixed; background:rgba(255,255,255,.94); border-radius:8px; overflow:hidden; }}
 col.client {{ width:11%; }}
 col.pn {{ width:9%; }}
 col.desc {{ width:14%; }}
@@ -1224,11 +1227,12 @@ tbody tr:hover {{ background:#f5faf0; }}
 .tag.aipc {{ background:#efe8f8; border-color:#c9b6e0; }}
 .footer {{
   margin-top:28px; color:var(--muted); font-size:12px;
-  border-top:1px solid var(--line); padding-top:14px;
-  background:rgba(255,255,255,.75); border-radius:8px; padding:14px;
+  border:1px solid var(--line); padding:14px;
+  background:rgba(255,255,255,.78); border-radius:8px;
+  backdrop-filter: blur(6px);
 }}
 @media (max-width:900px) {{
-  .hero {{ min-height:180px; }}
+  .hero {{ min-height:200px; }}
   .hero h1 {{ font-size:26px; }}
   .kpi-grid {{ grid-template-columns:repeat(2,minmax(0,1fr)); }}
 }}
@@ -1313,7 +1317,7 @@ tbody tr:hover {{ background:#f5faf0; }}
 
   <div class="footer">
     Источники: ТАЗ · Брокерские заявки (Списки на МПТ) · Перечни зап. частей 0% НДС (ФЭИ/ЛР/МЕТЕОР 2025–2026).
-    Self-contained HTML · фон: United Airlines Boeing 787-9 (N24980), Wikimedia Commons · открывается локально без интернета.
+    Self-contained HTML · фон: China Southern Airlines A330-300 (B-5917), Wikimedia Commons · открывается локально без интернета.
   </div>
 </div>
 <script>
