@@ -1,10 +1,10 @@
 # FASTAIR — Задержки получения МПТ (ROTABLE)
 
-Срез ТАЗ 27.11.2026 (обновлённые брокерские и перечни). Category ROTABLE · Status 1/2/6 · заказ >7 дн. · без Белавиа.
+Срез ТАЗ 04.12.2026 (обновлённые брокерские и перечни). Category ROTABLE · Status 1/2/6 · заказ >7 дн. · без Белавиа.
 
-**Открыть HTML:** https://htmlpreview.github.io/?https://raw.githubusercontent.com/alexanderp-cell/Main/cursor/utair-excel-report-df20/output/mpt_delay_27.11.2026.html
+**Открыть HTML:** https://htmlpreview.github.io/?https://raw.githubusercontent.com/alexanderp-cell/Main/cursor/utair-excel-report-df20/output/mpt_delay_04.12.2026_southwest.html
 
-Запасной вариант: [zip](https://raw.githubusercontent.com/alexanderp-cell/Main/cursor/utair-excel-report-df20/output/mpt_delay_27.11.2026.zip)
+Запасной вариант: [zip](https://raw.githubusercontent.com/alexanderp-cell/Main/cursor/utair-excel-report-df20/output/mpt_delay_04.12.2026.zip)
 
 | Тревога | Смысл |
 |--------|--------|
@@ -19,4 +19,4 @@ IPC — отдельный блок. «Закупка на склад» поме
 
 Фон: Southwest Airlines Boeing 737-800 (N8644C), CC BY-SA 4.0.
 
-[HTML на GitHub](https://github.com/alexanderp-cell/Main/blob/cursor/utair-excel-report-df20/output/mpt_delay_27.11.2026.html) · [zip](https://raw.githubusercontent.com/alexanderp-cell/Main/cursor/utair-excel-report-df20/output/mpt_delay_27.11.2026.zip)
+[HTML на GitHub](https://github.com/alexanderp-cell/Main/blob/cursor/utair-excel-report-df20/output/mpt_delay_04.12.2026.html) · [zip](https://raw.githubusercontent.com/alexanderp-cell/Main/cursor/utair-excel-report-df20/output/mpt_delay_04.12.2026.zip)

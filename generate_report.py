@@ -732,8 +732,21 @@ def write_missing_w_dap_dat_alert(
     return output_path, alert_df
 
 
+def resolve_taz_sheet(path: Path) -> str | int:
+    """Prefer the live ORDERS sheet; sheet 0 may be «ORDERS (old)»."""
+    xl = pd.ExcelFile(path)
+    names = xl.sheet_names
+    if "ORDERS" in names:
+        return "ORDERS"
+    for name in names:
+        if name.strip().upper() == "ORDERS":
+            return name
+    return 0
+
+
 def load_taz(path: Path, excluded_invoicers: set[str] | None = None) -> pd.DataFrame:
-    df = pd.read_excel(path, sheet_name=0)
+    sheet = resolve_taz_sheet(path)
+    df = pd.read_excel(path, sheet_name=sheet)
     df.columns = [col.strip() if isinstance(col, str) else col for col in df.columns]
     # Newer TAZ exports renamed Customer → Client
     if COL_CUSTOMER not in df.columns and "Client" in df.columns:
