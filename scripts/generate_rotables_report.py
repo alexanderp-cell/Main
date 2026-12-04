@@ -17,10 +17,10 @@ def main() -> None:
     parser.add_argument(
         "--taz",
         type=Path,
-        default=Path("/tmp/taz_history/ТАЗ 01.12.2026.xlsx"),
+        default=Path("/tmp/taz_history/ТАЗ 04.12.2026.xlsx"),
     )
     parser.add_argument("--out-dir", type=Path, default=Path("output"))
-    parser.add_argument("--stem", default="rotables_suppliers_clients_0112")
+    parser.add_argument("--stem", default="rotables_suppliers_clients_0412")
     parser.add_argument(
         "--month-end",
         action="store_true",

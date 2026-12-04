@@ -170,7 +170,10 @@ def fmt_transport_delta_html(delta: float) -> str:
 
 
 def load_taz(path: Path) -> pd.DataFrame:
-    df = pd.read_excel(path, sheet_name=0)
+    # С 04.12.2026 первым листом может быть «ORDERS (old)» — берём актуальный ORDERS.
+    xl = pd.ExcelFile(path)
+    sheet = "ORDERS" if "ORDERS" in xl.sheet_names else 0
+    df = pd.read_excel(path, sheet_name=sheet)
     df.columns = [c.strip() if isinstance(c, str) else c for c in df.columns]
     if COL_CUSTOMER not in df.columns and COL_CUSTOMER_ALT in df.columns:
         df = df.rename(columns={COL_CUSTOMER_ALT: COL_CUSTOMER})
