@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>КП Метеор 07122611425 — вариант 2</title>
+<style>
+@font-face { font-family: Inter; src: url("assets/fonts/Inter-Regular.ttf") format("truetype"); font-weight: 400; }
+@font-face { font-family: Inter; src: url("assets/fonts/Inter-Medium.ttf") format("truetype"); font-weight: 500; }
+@font-face { font-family: Inter; src: url("assets/fonts/Inter-SemiBold.ttf") format("truetype"); font-weight: 600; }
+@font-face { font-family: Inter; src: url("assets/fonts/Inter-Bold.ttf") format("truetype"); font-weight: 700; }
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 210mm; height: 297mm; background: #fff; color: #161616;
+  font-family: Inter, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.page { width: 210mm; height: 297mm; position: relative; overflow: hidden; }
+.top {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  padding: 12mm 14mm 6mm;
+}
+.logo { width: 54mm; height: auto; display: block; }
+.doc { text-align: right; }
+.doc .k {
+  font-size: 8pt; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: #5E6468;
+}
+.doc .n { margin-top: 1mm; font-size: 13pt; font-weight: 600; font-variant-numeric: tabular-nums; }
+.doc .d { margin-top: 0.4mm; font-size: 10pt; color: #2A2A2A; }
+.hero {
+  background: #161616; color: #fff;
+  margin: 0 14mm;
+  padding: 6mm 6.5mm;
+  display: flex; justify-content: space-between; align-items: flex-end;
+  gap: 8mm;
+}
+.pn {
+  font-size: 8.5pt; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #D82028;
+}
+.hero h1 { font-size: 26pt; font-weight: 600; letter-spacing: -0.03em; line-height: 1; margin-top: 1.5mm; }
+.chips { margin-top: 3mm; font-size: 10.5pt; font-weight: 500; color: #fff; }
+.chips i { font-style: normal; color: #A7A7A7; margin: 0 1.6mm; }
+.price { text-align: right; }
+.price .k {
+  font-size: 8pt; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: #A7A7A7;
+}
+.price .v {
+  margin-top: 1mm; font-size: 18pt; font-weight: 600;
+  letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+}
+.price .vat { margin-top: 1mm; font-size: 10pt; font-weight: 600; color: #D82028; }
+.grid {
+  margin: 5mm 14mm 0;
+  display: grid; grid-template-columns: 1fr 1fr 1fr 1fr;
+  border-top: 0.25mm solid #161616;
+  border-left: 0.25mm solid #161616;
+}
+.cell { padding: 3.2mm 3.4mm 3.4mm; border-right: 0.25mm solid #161616; border-bottom: 0.25mm solid #161616; }
+.cell span {
+  display: block; font-size: 7.6pt; font-weight: 600; letter-spacing: 0.05em;
+  text-transform: uppercase; color: #5E6468; margin-bottom: 1mm;
+}
+.cell b { font-size: 11pt; font-weight: 600; }
+.cards {
+  margin: 6mm 14mm 0;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4mm;
+}
+.card { background: #F6F6F6; padding: 4.2mm 4.5mm 4.5mm; }
+.card span {
+  display: block; font-size: 7.6pt; font-weight: 600; letter-spacing: 0.05em;
+  text-transform: uppercase; color: #5E6468; margin-bottom: 1.2mm;
+}
+.card strong { display: block; font-size: 11.5pt; font-weight: 600; line-height: 1.3; margin-bottom: 1.4mm; }
+.card p { font-size: 9pt; line-height: 1.45; }
+.pay {
+  margin: 5mm 14mm 0;
+  border-left: 1.1mm solid #D82028;
+  padding: 0.5mm 0 0.5mm 4mm;
+}
+.pay span {
+  display: block; font-size: 7.6pt; font-weight: 600; letter-spacing: 0.05em;
+  text-transform: uppercase; color: #5E6468; margin-bottom: 1mm;
+}
+.pay p { font-size: 10.5pt; font-weight: 500; line-height: 1.4; max-width: 165mm; }
+.money {
+  margin: 5mm 14mm 0;
+  display: flex; justify-content: flex-end;
+}
+.money table { border-collapse: collapse; width: 78mm; }
+.money td { padding: 1.6mm 0; font-size: 10.5pt; border-bottom: 0.2mm solid #E4E4E4; }
+.money td.r { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.money tr.due td { border-bottom: 0; padding-top: 2.4mm; font-size: 13pt; font-weight: 600; }
+.sign {
+  position: absolute; left: 14mm; right: 14mm; bottom: 12mm;
+  display: flex; align-items: flex-end; justify-content: space-between;
+}
+.role { font-size: 8pt; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #5E6468; }
+.who { margin-top: 1.2mm; font-size: 11pt; font-weight: 600; }
+.name { margin-top: 0.5mm; font-size: 10.5pt; }
+.stamp { width: 32mm; height: auto; display: block; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <img class="logo" src="assets/logo.png" alt="МЕТЕОР">
+    <div class="doc">
+      <div class="k">Коммерческое предложение</div>
+      <div class="n">07122611425</div>
+      <div class="d">7 декабря 2026</div>
+    </div>
+  </div>
+  <section class="hero">
+    <div>
+      <div class="pn">Партийный номер 442653</div>
+      <h1>HMU</h1>
+      <div class="chips">SN BECW6190<i>/</i>OH<i>/</i>1 EA</div>
+    </div>
+    <div class="price">
+      <div class="k">Цена за единицу</div>
+      <div class="v">1&nbsp;211&nbsp;200,00</div>
+      <div class="vat">НДС 0% · USD</div>
+    </div>
+  </section>
+  <section class="grid">
+    <div class="cell"><span>Состояние</span><b>OH</b></div>
+    <div class="cell"><span>Количество</span><b>1 EA</b></div>
+    <div class="cell"><span>Срок поставки</span><b>—</b></div>
+    <div class="cell"><span>Гарантия</span><b>6 месяцев</b></div>
+    <div class="cell"><span>Базис</span><b>DDP MOW</b></div>
+    <div class="cell"><span>Адрес доставки</span><b>г. Москва</b></div>
+    <div class="cell"><span>Валюта</span><b>USD</b></div>
+    <div class="cell"><span>НДС</span><b>0%</b></div>
+  </section>
+  <section class="cards">
+    <div class="card">
+      <span>Поставщик</span>
+      <strong>ООО «МЕТЕОР»</strong>
+      <p>121099, город Москва,<br>вн.тер. г. Муниципальный Округ Арбат,<br>ул. Новый Арбат, дом 27, помещение 7Б/П<br>ИНН 9704189045 · КПП 770401001<br>ОГРН 1227700891758</p>
+    </div>
+    <div class="card">
+      <span>Заказчик</span>
+      <strong>ПАО «Авиакомпания «ЮТэйр»</strong>
+      <p>ИНН 7204002873 · КПП 997650001</p>
+    </div>
+  </section>
+  <section class="pay">
+    <span>Оплата</span>
+    <p>Аванс 50%, оставшиеся 50% — в течение 14 дней с даты отгрузки. Оплата в рублях по курсу ЦБ РФ на дату оплаты.</p>
+  </section>
+  <section class="money">
+    <table>
+      <tr><td>Сумма</td><td class="r">1&nbsp;211&nbsp;200,00</td></tr>
+      <tr><td>НДС 0%</td><td class="r">0,00</td></tr>
+      <tr class="due"><td>К оплате, USD</td><td class="r">1&nbsp;211&nbsp;200,00</td></tr>
+    </table>
+  </section>
+  <footer class="sign">
+    <div>
+      <div class="role">Поставщик / Supplier</div>
+      <div class="who">ООО «МЕТЕОР»</div>
+      <div class="name">Петраков В.Ю.</div>
+    </div>
+    <img class="stamp" src="assets/stamp.png" alt="Печать">
+  </footer>
+</div>
+</body>
+</html>

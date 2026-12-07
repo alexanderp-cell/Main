@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>КП Метеор 07122611425 — вариант 1</title>
+<style>
+@font-face { font-family: Inter; src: url("assets/fonts/Inter-Regular.ttf") format("truetype"); font-weight: 400; }
+@font-face { font-family: Inter; src: url("assets/fonts/Inter-Medium.ttf") format("truetype"); font-weight: 500; }
+@font-face { font-family: Inter; src: url("assets/fonts/Inter-SemiBold.ttf") format("truetype"); font-weight: 600; }
+@font-face { font-family: Inter; src: url("assets/fonts/Inter-Bold.ttf") format("truetype"); font-weight: 700; }
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 210mm; height: 297mm;
+  background: #fff; color: #161616;
+  font-family: Inter, sans-serif;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+.page {
+  width: 210mm; height: 297mm;
+  position: relative;
+  padding: 16mm 14mm 14mm;
+  overflow: hidden;
+}
+.bar {
+  position: absolute; left: 0; right: 0; top: 0;
+  height: 3.2mm; background: #D82028;
+}
+header {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  padding-bottom: 6mm;
+  border-bottom: 0.35mm solid #161616;
+}
+.logo { width: 58mm; height: auto; display: block; }
+.kicker {
+  font-size: 8.5pt; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: #5E6468; text-align: right;
+}
+.num {
+  margin-top: 1.2mm;
+  font-size: 16pt; font-weight: 650; font-weight: 600;
+  letter-spacing: -0.02em; text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.meta {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  padding: 4.5mm 0 5mm;
+  border-bottom: 0.2mm solid #E4E4E4;
+}
+.meta span, .lbl {
+  display: block;
+  font-size: 8pt; font-weight: 600; letter-spacing: 0.05em;
+  text-transform: uppercase; color: #5E6468;
+  margin-bottom: 1mm;
+}
+.meta b { font-size: 11.5pt; font-weight: 600; }
+.parties {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10mm;
+  padding: 5.5mm 0 6mm;
+}
+.parties strong {
+  display: block; font-size: 12pt; font-weight: 600;
+  line-height: 1.3; margin-bottom: 1.6mm;
+}
+.parties p { font-size: 9.5pt; line-height: 1.45; color: #2A2A2A; }
+table { width: 100%; border-collapse: collapse; }
+th {
+  font-size: 7.6pt; font-weight: 600; letter-spacing: 0.04em;
+  text-transform: uppercase; color: #5E6468;
+  text-align: left; padding: 0 2.2mm 2.2mm;
+  border-bottom: 0.3mm solid #161616;
+  vertical-align: bottom;
+}
+td {
+  font-size: 10.5pt; font-weight: 500;
+  padding: 4.2mm 2.2mm;
+  border-bottom: 0.2mm solid #E4E4E4;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+th.r, td.r { text-align: right; }
+th.c, td.c { text-align: center; }
+.sub { display: block; margin-top: 0.8mm; font-size: 8.5pt; font-weight: 400; color: #5E6468; }
+.lower {
+  display: grid; grid-template-columns: 1fr 72mm;
+  gap: 10mm;
+  margin-top: 7mm;
+  align-items: start;
+}
+.term { margin-bottom: 4mm; }
+.term b { display: block; font-size: 10.5pt; font-weight: 500; line-height: 1.4; }
+.totals { border-top: 0.35mm solid #161616; }
+.trow {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 2.4mm 0;
+  border-bottom: 0.2mm solid #E4E4E4;
+  font-size: 10pt;
+}
+.trow span { color: #5E6468; font-weight: 500; }
+.trow b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.due {
+  margin-top: 3mm;
+  background: #161616; color: #fff;
+  padding: 3.6mm 4mm;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.due span { font-size: 8pt; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.due b { font-size: 12pt; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sign {
+  position: absolute; left: 14mm; right: 14mm; bottom: 14mm;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  padding-top: 4mm;
+  border-top: 0.2mm solid #E4E4E4;
+}
+.role { font-size: 8pt; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #5E6468; }
+.who { margin-top: 1.4mm; font-size: 11pt; font-weight: 600; }
+.name { margin-top: 0.6mm; font-size: 10.5pt; }
+.stamp { width: 34mm; height: auto; display: block; margin-bottom: -2mm; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="bar"></div>
+  <header>
+    <img class="logo" src="assets/logo.png" alt="МЕТЕОР">
+    <div>
+      <div class="kicker">Коммерческое предложение</div>
+      <div class="num">07122611425</div>
+    </div>
+  </header>
+  <section class="meta">
+    <div><span>Дата</span><b>7 декабря 2026</b></div>
+    <div><span>Валюта</span><b>USD</b></div>
+    <div><span>Базис</span><b>DDP MOW</b></div>
+    <div><span>НДС</span><b>0%</b></div>
+  </section>
+  <section class="parties">
+    <div>
+      <span class="lbl">Поставщик</span>
+      <strong>ООО «МЕТЕОР»</strong>
+      <p>121099, город Москва,<br>вн.тер. г. Муниципальный Округ Арбат,<br>ул. Новый Арбат, дом 27, помещение 7Б/П<br>ИНН 9704189045 · КПП 770401001<br>ОГРН 1227700891758</p>
+    </div>
+    <div>
+      <span class="lbl">Заказчик</span>
+      <strong>ПАО «Авиакомпания «ЮТэйр»</strong>
+      <p>ИНН 7204002873 · КПП 997650001<br>Адрес доставки: г. Москва</p>
+    </div>
+  </section>
+  <table>
+    <colgroup>
+      <col style="width:8%">
+      <col style="width:16%">
+      <col style="width:24%">
+      <col style="width:10%">
+      <col style="width:10%">
+      <col style="width:12%">
+      <col style="width:20%">
+    </colgroup>
+    <thead>
+      <tr>
+        <th>№</th>
+        <th>Партийный №</th>
+        <th>Описание</th>
+        <th class="c">Сост.</th>
+        <th class="c">Кол-во</th>
+        <th class="c">Срок</th>
+        <th class="r">Цена, USD</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td>442653</td>
+        <td>HMU<span class="sub">SN BECW6190</span></td>
+        <td class="c">OH</td>
+        <td class="c">1 EA</td>
+        <td class="c">—</td>
+        <td class="r">1&nbsp;211&nbsp;200,00</td>
+      </tr>
+    </tbody>
+  </table>
+  <section class="lower">
+    <div>
+      <div class="term">
+        <span class="lbl">Оплата</span>
+        <b>Аванс 50%, оставшиеся 50% — в течение 14 дней с даты отгрузки. Оплата в рублях по курсу ЦБ РФ на дату оплаты.</b>
+      </div>
+      <div class="term">
+        <span class="lbl">Гарантия</span>
+        <b>6 месяцев</b>
+      </div>
+    </div>
+    <div class="totals">
+      <div class="trow"><span>Сумма</span><b>1&nbsp;211&nbsp;200,00</b></div>
+      <div class="trow"><span>НДС 0%</span><b>0,00</b></div>
+      <div class="due"><span>К оплате</span><b>1&nbsp;211&nbsp;200,00</b></div>
+    </div>
+  </section>
+  <footer class="sign">
+    <div>
+      <div class="role">Поставщик / Supplier</div>
+      <div class="who">ООО «МЕТЕОР»</div>
+      <div class="name">Петраков В.Ю.</div>
+    </div>
+    <img class="stamp" src="assets/stamp.png" alt="Печать">
+  </footer>
+</div>
+</body>
+</html>
