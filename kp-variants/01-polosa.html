@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>КП Метеор 07122611425 — Плашка чёрная</title>
+<title>КП Метеор 07122611425 — Чёрный и красный блоки</title>
 <style>
 
 @font-face { font-family: Inter; src: url("assets/fonts/Inter-Regular.ttf") format("truetype"); font-weight: 400; }
@@ -40,7 +40,8 @@ header {
   font-variant-numeric: tabular-nums;
 }
 .meta {
-  display: grid; grid-template-columns: 1fr 1.15fr 1fr;
+  display: grid; grid-template-columns: 1fr auto 1fr;
+  align-items: start;
   padding: 4.5mm 0 5mm;
   border-bottom: 0.2mm solid #E4E4E4;
 }
@@ -51,6 +52,7 @@ header {
   margin-bottom: 1mm;
 }
 .meta b { font-size: 12pt; font-weight: 600; }
+.meta .mid { text-align: center; }
 .meta .end { text-align: right; }
 .parties {
   display: grid; grid-template-columns: 1fr 1fr;
@@ -115,12 +117,24 @@ th.s, td.s { text-align: left; padding-left: 1.2mm; padding-right: 1mm; }
 
 
 .due {
-  margin-top: 3.2mm; background: #161616; color: #fff;
-  padding: 4.6mm 4.2mm;
-  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 3.2mm; display: flex; align-items: stretch;
+  min-height: 18mm;
 }
-.due span { font-size: 8pt; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
-.due b { font-size: 15pt; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.due span {
+  background: #161616; color: #fff;
+  width: 32mm; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9.5pt; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+  text-align: center; padding: 2mm 1.5mm;
+}
+.due b {
+  background: #D82028; color: #fff;
+  flex: 1;
+  display: flex; align-items: center; justify-content: flex-end;
+  font-size: 17pt; font-weight: 600;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+  padding: 0 3.5mm;
+}
 
 </style>
 </head>
@@ -137,7 +151,7 @@ th.s, td.s { text-align: left; padding-left: 1.2mm; padding-right: 1mm; }
   </header>
   <section class="meta">
     <div><span>Дата</span><b>7 декабря 2026</b></div>
-    <div><span>Базис поставки</span><b>DDP MOW</b></div>
+    <div class="mid"><span>Базис поставки</span><b>DDP MOW</b></div>
     <div class="end"><span>Валюта</span><b>USD</b></div>
   </section>
   <section class="parties">
