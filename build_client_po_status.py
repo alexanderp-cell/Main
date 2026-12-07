@@ -27,8 +27,6 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import openpyxl
-from openpyxl.styles import Alignment, Font, PatternFill
-
 SECTIONS = [
     "Ожидает аванса",
     "Требует внимания",
@@ -41,33 +39,30 @@ SECTIONS = [
     "Отменен",
 ]
 
-# На одном листе сначала активные статусы отделов, «Завершен» — в самом низу.
-# ASSETS в исходнике нет: крупные агрегаты (NLG, лопатки, спулы, диски ступеней) определяем сами.
-PRIMARY_CATEGORIES = ("ROTABLE", "EXPENDABLE", "ASSETS")
-OTHER_CATEGORY = "ПРОЧЕЕ"
-# В блоках отделов только актуальные заказы; закрытые уходят вниз листа.
-CLOSED_SECTIONS = ("Завершен", "Отменен")
-ACTIVE_SECTIONS = [name for name in SECTIONS if name not in CLOSED_SECTIONS]
-CATEGORY_BANNER_FILL = PatternFill(fill_type="solid", fgColor="2F5496")
-CATEGORY_BANNER_FONT = Font(name="Calibri", size=12, bold=True, color="FFFFFF")
-CATEGORY_BANNER_ALIGN = Alignment(horizontal="left", vertical="center")
-
-# Эвристика ASSETS: носовая стойка, лопатки, спулы, диски ступеней двигателя.
-ASSETS_EXCLUDE = re.compile(
-    r"FRANGIBLE|SAFETY\s+DISK|LIGHTING|MODULE-LIGHT|TEE\s+BOLT|PROPVALVE|PROPELLER\s+VALVE",
-    re.I,
-)
-ASSETS_INCLUDE = re.compile(
-    r"\bNLG\b|LANDING\s*GEAR|LEG\s+ASSEMBLY|DRAG\s+BRACE|"
-    r"\bBLADE\b|ЛОПАТ|"
-    r"\bSPOOL\b|СПУЛ|"
-    r"(?:HPC|LPC|HPT|LPT|FAN).{0,40}\bDISK\b|"
-    r"\bDISK\b.{0,40}(?:HPC|LPC|HPT|LPT|STAGE)|"
-    r"STAGE\s*\d+[-\s]*\d*\s*DISK|"
-    r"FAN\s+DISK|"
-    r"NOSE\s+(?:LANDING|GEAR|STRUT|LEG)",
-    re.I,
-)
+# Клиентская строка: после UoM идёт Category из таблицы 1.
+# Индексы 0-based в values[].
+IDX_COMMENT = 0
+IDX_PLANNED = 1
+IDX_STATUS = 2
+IDX_INVOICE = 3
+IDX_ORDER = 4
+IDX_PN = 5
+IDX_ALT = 6
+IDX_DESC = 7
+IDX_QTY = 8
+IDX_UOM = 9
+IDX_CATEGORY = 10
+IDX_START = 11
+IDX_LEAD = 12
+IDX_DEADLINE = 13
+IDX_ACTUAL = 14
+IDX_CONDITION = 15
+IDX_SERIAL = 16
+IDX_PRICE = 17
+IDX_TOTAL = 18
+IDX_PAYMENT = 19
+CLIENT_WIDTH = 25
+CLIENT_FILTER_REF = "A1:Y"
 
 SECTION_HEADERS = {
     "TO BE SOLVED": "TO BE SOLVED",
@@ -117,7 +112,7 @@ class SourceRow:
     on_hold: bool
     row_color: str | None = None
     serial: object = None
-    category: str = OTHER_CATEGORY
+    category: str = ""
     batch_planned: date | None = None
     batch_comment: str | None = None
 
@@ -130,7 +125,6 @@ class PrevRow:
     inv: str
     pn: str
     qty: object
-    category: str = OTHER_CATEGORY
 
 
 @dataclass
@@ -638,31 +632,23 @@ COLUMN_SPECS = (
 )
 
 
-def normalize_category(value) -> str:
-    """ROTABLE / EXPENDABLE / ASSETS — отдельные блоки; всё остальное — «ПРОЧЕЕ»."""
-    text = " ".join(str(value or "").strip().upper().split())
-    if text in PRIMARY_CATEGORIES:
-        return text
-    return OTHER_CATEGORY
+def category_from_source(value) -> str:
+    """Категория клиента из столбца J таблицы 1 как есть (EXPENDABLE / ROTABLE / GSE/TOOL …)."""
+    if value is None:
+        return ""
+    return str(value).strip()
 
 
-def is_assets_row(src: SourceRow) -> bool:
-    """Крупные двигательные и основные агрегаты: NLG, лопатки, спулы, диски ступеней."""
-    blob = "\n".join(str(part or "") for part in (src.pn_raw, src.alt, src.desc, src.comment))
-    if ASSETS_EXCLUDE.search(blob):
-        return False
-    return bool(ASSETS_INCLUDE.search(blob))
-
-
-def is_category_banner(name: str) -> bool:
-    text = str(name or "").strip().upper()
-    return text in PRIMARY_CATEGORIES or text in {OTHER_CATEGORY, "GSE/TOOL", "KIT", "FEET", "CONSUMABLE"}
-
-
-def category_sort_key(name: str) -> tuple:
-    order = {cat: idx for idx, cat in enumerate(PRIMARY_CATEGORIES)}
-    order[OTHER_CATEGORY] = len(PRIMARY_CATEGORIES)
-    return (order.get(name, 50), name)
+def ensure_client_values(values: list) -> list:
+    """Старые клиентские файлы без Category (24 колонки) — вставляем пустую Category после UoM."""
+    vals = list(values)
+    if len(vals) == 24:
+        vals = vals[:10] + [None] + vals[10:]
+    while len(vals) < CLIENT_WIDTH:
+        vals.append(None)
+    if len(vals) > CLIENT_WIDTH:
+        vals = vals[:CLIENT_WIDTH]
+    return vals
 
 
 def header_columns(ws) -> dict[str, int]:
@@ -849,7 +835,7 @@ def load_source(path: Path) -> list[SourceRow]:
             on_hold=is_on_hold(awb, arrival, comment),
             row_color=cell_fill(ws.cell(index, cols["invoice"])),
             serial=display_code(cell(index, "serial")),
-            category=normalize_category(cell(index, "category")),
+            category=category_from_source(cell(index, "category")),
         )
         rows.append(item)
     return drop_shadow_duplicates(rows)
@@ -866,20 +852,25 @@ def load_previous(path: Path) -> list[PrevRow]:
         if isinstance(pn, str) and invoice in (None, "") and desc in (None, ""):
             banners.append((index, pn.strip()))
     rows = []
+    width = max(CLIENT_WIDTH, ws.max_column)
     for index in range(2, ws.max_row + 1):
         invoice = ws.cell(index, 4).value
         if invoice in (None, ""):
             continue
-        category = OTHER_CATEGORY
         section = ""
         for banner_row, name in banners:
             if banner_row >= index:
                 break
             if name in SECTIONS:
                 section = name
-            elif is_category_banner(name):
-                category = normalize_category(name)
-        values = [ws.cell(index, col).value for col in range(1, 25)]
+        raw = [ws.cell(index, col).value for col in range(1, width + 1)]
+        # Header row: if Category already present, values are 25-wide; else migrate 24-wide.
+        header_k = str(ws.cell(1, 11).value or "").strip().lower()
+        if header_k.startswith("categor"):
+            values = ensure_client_values(raw[:CLIENT_WIDTH])
+        else:
+            # Old layout without Category column (UoM then Start).
+            values = ensure_client_values(raw[:24])
         rows.append(
             PrevRow(
                 row=index,
@@ -888,20 +879,9 @@ def load_previous(path: Path) -> list[PrevRow]:
                 inv=norm_inv(invoice),
                 pn=norm_pn(ws.cell(index, 6).value),
                 qty=norm_qty(ws.cell(index, 9).value),
-                category=category,
             )
         )
     return rows
-
-
-def resolve_row_category(src: SourceRow | None, prev: PrevRow | None) -> str:
-    if src is not None and is_assets_row(src):
-        return "ASSETS"
-    if src is not None:
-        return normalize_category(src.category)
-    if prev is not None and prev.category:
-        return normalize_category(prev.category)
-    return OTHER_CATEGORY
 
 
 def market_section(src: SourceRow, file_date: date) -> tuple[str, str]:
@@ -1032,7 +1012,7 @@ def classify(src: SourceRow | None, prev: PrevRow | None, file_date: date, histo
             comment_mode="set" if comment else "keep",
             planned_mode="keep",
             actual=arrived,
-            actual_mode="set" if arrived and not prev.values[13] else "keep",
+            actual_mode="set" if arrived and not prev.values[IDX_ACTUAL] else "keep",
             refresh_commercial=False,
             fill_dates=True,
         )
@@ -1151,28 +1131,28 @@ def apply_known_dates(values: list, prev: PrevRow | None, src: SourceRow | None,
     В «Ожидает аванса» даты не ставим: только срок поставки в днях.
     """
     if section == "Ожидает аванса":
-        values[10] = None
-        values[12] = None
-        values[13] = None
+        values[IDX_START] = None
+        values[IDX_DEADLINE] = None
+        values[IDX_ACTUAL] = None
         return
     if lock_dates and prev:
-        start = prev.values[10]
-        deadline = prev.values[12]
+        start = prev.values[IDX_START]
+        deadline = prev.values[IDX_DEADLINE]
     elif src:
-        start = fmt_date(src.start) if src.start else (prev.values[10] if prev else None)
-        deadline = fmt_date(src.deadline) if src.deadline else (prev.values[12] if prev else None)
+        start = fmt_date(src.start) if src.start else (prev.values[IDX_START] if prev else None)
+        deadline = fmt_date(src.deadline) if src.deadline else (prev.values[IDX_DEADLINE] if prev else None)
     elif prev:
-        start, deadline = prev.values[10], prev.values[12]
+        start, deadline = prev.values[IDX_START], prev.values[IDX_DEADLINE]
     else:
         start = deadline = None
     if cell_blank(start) and src and src.start:
         start = fmt_date(src.start)
     if cell_blank(deadline) and src and src.deadline:
         deadline = fmt_date(src.deadline)
-    values[10] = start or None
-    values[12] = deadline or None
-    if section in {"Отгружен", "Завершен"} and cell_blank(values[13]) and src and src.actual:
-        values[13] = fmt_date(src.actual)
+    values[IDX_START] = start or None
+    values[IDX_DEADLINE] = deadline or None
+    if section in {"Отгружен", "Завершен"} and cell_blank(values[IDX_ACTUAL]) and src and src.actual:
+        values[IDX_ACTUAL] = fmt_date(src.actual)
 
 
 def polish_client_row(values: list) -> list:
@@ -1210,7 +1190,9 @@ def apply_style(cell, snap):
 def build_values(prev: PrevRow | None, src: SourceRow | None, decision: Decision, file_date: date, history: dict):
     """Возвращает values, метаданные для истории и список человекочитаемых правок."""
     if decision.action == "keep" or (src is None and prev is not None):
-        values = list(prev.values)
+        values = ensure_client_values(prev.values)
+        if src and src.category:
+            values[IDX_CATEGORY] = src.category
         apply_known_dates(values, prev, src, decision.section or prev.section, decision.lock_dates)
         return values, {}, []
 
@@ -1220,23 +1202,27 @@ def build_values(prev: PrevRow | None, src: SourceRow | None, decision: Decision
         and prev.section == decision.section
         and not decision.refresh_commercial
     ):
-        values = list(prev.values)
+        values = ensure_client_values(prev.values)
+        if src and src.category:
+            values[IDX_CATEGORY] = src.category
         apply_known_dates(values, prev, src, decision.section, decision.lock_dates)
         return values, {}, []
 
     if prev and decision.section in {"Завершен", "Отменен"} and not decision.refresh_commercial:
-        values = list(prev.values)
+        values = ensure_client_values(prev.values)
+        if src and src.category:
+            values[IDX_CATEGORY] = src.category
         values[2] = decision.section
         if decision.planned_mode == "set":
             values[1] = decision.planned
         if decision.comment_mode == "set" and decision.comment and not values[0]:
             values[0] = decision.comment
-        if decision.actual_mode == "set" and decision.actual and not values[13]:
-            values[13] = fmt_date(decision.actual)
+        if decision.actual_mode == "set" and decision.actual and not values[IDX_ACTUAL]:
+            values[IDX_ACTUAL] = fmt_date(decision.actual)
         apply_known_dates(values, prev, src, decision.section, decision.lock_dates)
         return values, {}, []
 
-    values = [None] * 24
+    values = [None] * CLIENT_WIDTH
     if prev and not decision.refresh_commercial:
         values = list(prev.values)
     if src and decision.refresh_commercial:
@@ -1247,29 +1233,34 @@ def build_values(prev: PrevRow | None, src: SourceRow | None, decision: Decision
         values[6] = src.alt
         values[7] = src.desc
         values[8] = norm_qty(src.qty)
-        values[9] = "EA"
-        values[11] = norm_qty(src.lead) if src.lead is not None else (prev.values[11] if prev else None)
-        values[14] = src.condition
+        values[IDX_UOM] = "EA"
+        values[IDX_CATEGORY] = src.category or (prev.values[IDX_CATEGORY] if prev else None)
+        values[IDX_LEAD] = norm_qty(src.lead) if src.lead is not None else (prev.values[IDX_LEAD] if prev else None)
+        values[IDX_CONDITION] = src.condition
         new_price = money(src.price)
         new_total = money(src.total)
-        if prev and money_amount(prev.values[16]) == money_amount(src.price) and isinstance(prev.values[16], str):
-            values[16] = prev.values[16]
+        if prev and money_amount(prev.values[IDX_PRICE]) == money_amount(src.price) and isinstance(prev.values[IDX_PRICE], str):
+            values[IDX_PRICE] = prev.values[IDX_PRICE]
         else:
-            values[16] = new_price
-        if prev and money_amount(prev.values[17]) == money_amount(src.total) and isinstance(prev.values[17], str):
-            values[17] = prev.values[17]
+            values[IDX_PRICE] = new_price
+        if prev and money_amount(prev.values[IDX_TOTAL]) == money_amount(src.total) and isinstance(prev.values[IDX_TOTAL], str):
+            values[IDX_TOTAL] = prev.values[IDX_TOTAL]
         else:
-            values[17] = new_total
-        values[18] = map_payment(src.payment)
+            values[IDX_TOTAL] = new_total
+        values[IDX_PAYMENT] = map_payment(src.payment)
         if src.serial not in (None, ""):
-            values[15] = src.serial
+            values[IDX_SERIAL] = src.serial
         elif prev:
-            values[15] = prev.values[15]
+            values[IDX_SERIAL] = prev.values[IDX_SERIAL]
         if prev:
-            for col in range(19, 24):
+            for col in range(IDX_PAYMENT + 1, CLIENT_WIDTH):
                 values[col] = prev.values[col]
     elif prev:
         values = list(prev.values)
+
+    values = ensure_client_values(values)
+    if src and src.category:
+        values[IDX_CATEGORY] = src.category
 
     values[2] = decision.section
     hist_meta = {}
@@ -1343,15 +1334,15 @@ def build_values(prev: PrevRow | None, src: SourceRow | None, decision: Decision
             }
 
     if decision.actual_mode == "set" and decision.actual:
-        values[13] = fmt_date(decision.actual)
+        values[IDX_ACTUAL] = fmt_date(decision.actual)
     elif decision.section == "Ожидает аванса":
-        values[13] = None
+        values[IDX_ACTUAL] = None
 
     if decision.section == "Ожидает аванса":
         values[1] = None
-        values[10] = None
-        values[12] = None
-        values[13] = None
+        values[IDX_START] = None
+        values[IDX_DEADLINE] = None
+        values[IDX_ACTUAL] = None
 
     if decision.section == "Требует внимания":
         values[1] = "N/A"
@@ -1395,14 +1386,15 @@ def comparable(section: str, values: list) -> tuple:
         norm_text(values[6]),
         norm_text(values[7]),
         norm_qty(values[8]),
-        norm_text(values[10]),
-        norm_qty(values[11]),
-        norm_text(values[12]),
-        norm_text(values[13]),
-        norm_text(values[14]),
-        money_amount(values[16]),
-        money_amount(values[17]),
-        norm_text(values[18]),
+        norm_text(values[IDX_CATEGORY]),
+        norm_text(values[IDX_START]),
+        norm_qty(values[IDX_LEAD]),
+        norm_text(values[IDX_DEADLINE]),
+        norm_text(values[IDX_ACTUAL]),
+        norm_text(values[IDX_CONDITION]),
+        money_amount(values[IDX_PRICE]),
+        money_amount(values[IDX_TOTAL]),
+        norm_text(values[IDX_PAYMENT]),
     )
 
 
@@ -1425,18 +1417,22 @@ def describe_change(prev: PrevRow | None, section: str, values: list, rule: str)
         bits.append(f"комментарий: «{old}» → «{new}»")
     if norm_text(prev.values[1]) != norm_text(values[1]):
         bits.append(f"план: {norm_text(prev.values[1]) or '—'} → {norm_text(values[1]) or '—'}")
-    if norm_text(prev.values[13]) != norm_text(values[13]):
-        bits.append(f"факт: {norm_text(prev.values[13]) or '—'} → {norm_text(values[13]) or '—'}")
+    if norm_text(prev.values[IDX_ACTUAL]) != norm_text(values[IDX_ACTUAL]):
+        bits.append(f"факт: {norm_text(prev.values[IDX_ACTUAL]) or '—'} → {norm_text(values[IDX_ACTUAL]) or '—'}")
     if norm_qty(prev.values[8]) != norm_qty(values[8]):
         bits.append(f"кол-во: {prev.values[8]} → {values[8]}")
-    if money_amount(prev.values[16]) != money_amount(values[16]):
-        bits.append(f"цена: {prev.values[16]} → {values[16]}")
+    if money_amount(prev.values[IDX_PRICE]) != money_amount(values[IDX_PRICE]):
+        bits.append(f"цена: {prev.values[IDX_PRICE]} → {values[IDX_PRICE]}")
     if norm_text(prev.values[4]) != norm_text(values[4]):
         bits.append(f"заказ: «{norm_text(prev.values[4]) or '—'}» → «{norm_text(values[4]) or '—'}»")
-    if norm_text(prev.values[10]) != norm_text(values[10]) or norm_text(prev.values[12]) != norm_text(values[12]):
+    if norm_text(prev.values[IDX_CATEGORY]) != norm_text(values[IDX_CATEGORY]):
         bits.append(
-            f"даты клиента: {norm_text(prev.values[10]) or '—'} / {norm_text(prev.values[12]) or '—'} "
-            f"→ {norm_text(values[10]) or '—'} / {norm_text(values[12]) or '—'}"
+            f"категория: {norm_text(prev.values[IDX_CATEGORY]) or '—'} → {norm_text(values[IDX_CATEGORY]) or '—'}"
+        )
+    if norm_text(prev.values[IDX_START]) != norm_text(values[IDX_START]) or norm_text(prev.values[IDX_DEADLINE]) != norm_text(values[IDX_DEADLINE]):
+        bits.append(
+            f"даты клиента: {norm_text(prev.values[IDX_START]) or '—'} / {norm_text(prev.values[IDX_DEADLINE]) or '—'} "
+            f"→ {norm_text(values[IDX_START]) or '—'} / {norm_text(values[IDX_DEADLINE]) or '—'}"
         )
     return f"ИЗМЕНЕНО  {ident}  {'; '.join(bits)}. {rule}"
 
@@ -1521,7 +1517,6 @@ class BuiltRow:
     values: list
     group: int
     order: int
-    category: str = OTHER_CATEGORY
     change: str | None = None
     rule: str = ""
     key: str = ""
@@ -1530,7 +1525,7 @@ class BuiltRow:
 
 def assemble(previous, source_rows, file_date, history):
     matched, unmatched = match_sources(previous, source_rows)
-    buckets: dict[str, dict[str, list[BuiltRow]]] = defaultdict(lambda: {name: [] for name in SECTIONS})
+    buckets: dict[str, list[BuiltRow]] = {name: [] for name in SECTIONS}
     changes = []
     dropped = []
     notes = []
@@ -1563,19 +1558,17 @@ def assemble(previous, source_rows, file_date, history):
         hist["dates_locked"] = bool(decision.lock_dates)
         change = describe_change(prev, decision.section, values, decision.rule)
         group = 0 if prev.section == decision.section else 1
-        category = resolve_row_category(src, prev)
         row = BuiltRow(
             section=decision.section,
             values=values,
             group=group,
             order=order,
-            category=category,
             change=change,
             rule=decision.rule,
             key=history_key(norm_inv(values[3]), norm_pn(values[5]), values[8]),
             hist=hist,
         )
-        buckets[category][decision.section].append(row)
+        buckets[decision.section].append(row)
         if change:
             changes.append(change)
         order += 1
@@ -1594,37 +1587,29 @@ def assemble(previous, source_rows, file_date, history):
         polish_client_row(values)
         hist["dates_locked"] = False
         change = describe_change(None, decision.section, values, decision.rule)
-        category = resolve_row_category(src, None)
         row = BuiltRow(
             section=decision.section,
             values=values,
             group=2,
             order=order,
-            category=category,
             change=change,
             rule=decision.rule,
             key=history_key(norm_inv(values[3]), norm_pn(values[5]), values[8]),
             hist=hist,
         )
-        buckets[category][decision.section].append(row)
+        buckets[decision.section].append(row)
         if change:
             changes.append(change)
         order += 1
 
     ordered = []
-    for category in sorted(buckets.keys(), key=category_sort_key):
-        section_rows = []
-        for name in SECTIONS:
-            rows = buckets[category][name]
-            # В «Завершен» новые FINISHED сверху — их удобно копировать в онлайн-таблицу.
-            if name == "Завершен":
-                rows = sorted(rows, key=lambda item: (0 if item.group == 2 else 1, item.group, item.order))
-            else:
-                rows = sorted(rows, key=lambda item: (item.group, item.order))
-            section_rows.append((name, rows))
-        # Пустой блок категории не пишем.
-        if any(rows for _name, rows in section_rows):
-            ordered.append((category, section_rows))
+    for name in SECTIONS:
+        rows = buckets[name]
+        if name == "Завершен":
+            rows = sorted(rows, key=lambda item: (0 if item.group == 2 else 1, item.group, item.order))
+        else:
+            rows = sorted(rows, key=lambda item: (item.group, item.order))
+        ordered.append((name, rows))
     return ordered, changes, dropped, notes
 
 
@@ -1634,91 +1619,53 @@ def finished_rows_for_workbook(rows: list[BuiltRow]) -> list[BuiltRow]:
 
 
 def iter_ordered_sections(ordered):
-    for category, sections in ordered:
-        for section, rows in sections:
-            yield category, section, rows
-
-
-def write_category_banner(ws, row_index: int, category: str, banner_style: list):
-    for col in range(1, 25):
-        cell = ws.cell(row_index, col, category if col == 6 else None)
-        apply_style(cell, banner_style[col - 1])
-        cell.fill = CATEGORY_BANNER_FILL
-        if col == 6:
-            cell.font = CATEGORY_BANNER_FONT
-            cell.alignment = CATEGORY_BANNER_ALIGN
-    ws.row_dimensions[row_index].height = 22
+    for section, rows in ordered:
+        yield section, rows
 
 
 def write_status_banner(ws, row_index: int, section: str, banner_style: list):
-    for col in range(1, 25):
+    for col in range(1, CLIENT_WIDTH + 1):
         cell = ws.cell(row_index, col, section if col == 6 else None)
         apply_style(cell, banner_style[col - 1])
     ws.row_dimensions[row_index].height = 15
 
 
 def write_data_row(ws, row_index: int, values: list, data_style: list):
-    for col in range(1, 25):
+    values = ensure_client_values(values)
+    for col in range(1, CLIENT_WIDTH + 1):
         cell = ws.cell(row_index, col, values[col - 1])
         apply_style(cell, data_style[col - 1])
     ws.row_dimensions[row_index].height = 28.5
 
 
 def write_workbook(template: Path, output: Path, ordered, file_date: date):
-    """Сверху только актуальные заказы по отделам; «Завершен» и «Отменен» — один общий низ."""
+    """Один лист: статусы подряд, как раньше; Category — столбец после UoM."""
     output.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy(template, output)
     wb = openpyxl.load_workbook(output)
     ws = wb["Main"] if "Main" in wb.sheetnames else wb.active
-    data_style = [style_snapshot(ws.cell(9, col)) for col in range(1, 25)]
-    banner_style = [style_snapshot(ws.cell(3, col)) for col in range(1, 25)]
+    data_style = [style_snapshot(ws.cell(9, col)) for col in range(1, CLIENT_WIDTH + 1)]
+    banner_style = [style_snapshot(ws.cell(3, col)) for col in range(1, CLIENT_WIDTH + 1)]
     if ws.max_row > 1:
         ws.delete_rows(2, ws.max_row - 1)
 
     row_index = 2
     data_rows = []
 
-    # 1) Отделы: только актуальные статусы, без «Завершен» и «Отменен».
-    for category, sections in ordered:
-        section_map = {name: rows for name, rows in sections}
-        active = [(name, section_map.get(name) or []) for name in ACTIVE_SECTIONS if section_map.get(name)]
-        if not active:
+    for section, rows in ordered:
+        emit = finished_rows_for_workbook(rows) if section == "Завершен" else rows
+        if not emit:
             continue
-        write_category_banner(ws, row_index, category, banner_style)
-        row_index += 1
-        for section, rows in active:
-            write_status_banner(ws, row_index, section, banner_style)
-            row_index += 1
-            for built in rows:
-                write_data_row(ws, row_index, built.values, data_style)
-                data_rows.append(row_index)
-                row_index += 1
-
-    # 2) Общий низ: все закрытые строки одним куском, без нарезки по отделам.
-    closed_rows = {name: [] for name in CLOSED_SECTIONS}
-    for _category, sections in ordered:
-        for name, rows in sections:
-            if name == "Завершен":
-                closed_rows["Завершен"].extend(finished_rows_for_workbook(rows))
-            elif name == "Отменен":
-                closed_rows["Отменен"].extend(rows)
-    for section in CLOSED_SECTIONS:
-        rows = closed_rows[section]
-        if not rows:
-            continue
-        # Свежие сверху, чтобы новые закрытия было проще копировать.
-        rows = sorted(rows, key=lambda item: (0 if item.group == 2 else 1, item.group, item.order))
         write_status_banner(ws, row_index, section, banner_style)
         row_index += 1
-        for built in rows:
+        for built in emit:
             write_data_row(ws, row_index, built.values, data_style)
             data_rows.append(row_index)
             row_index += 1
 
     last_row = max(row_index - 1, 2)
-    ws.auto_filter.ref = f"A1:X{last_row}"
+    ws.auto_filter.ref = f"{CLIENT_FILTER_REF}{last_row}"
     ws.freeze_panes = "A2"
-    ws.auto_filter.ref = f"A1:X{last_row}"
     retarget_conditional_formatting(ws, last_row)
     wb.save(output)
     patch_dropdowns(output, last_row, data_rows)
@@ -1735,7 +1682,7 @@ def retarget_conditional_formatting(ws, last_row: int):
         if kept:
             collected.append(kept)
     rules.clear()
-    target = f"A1:X{last_row}"
+    target = f"{CLIENT_FILTER_REF}{last_row}"
     for cf_rules in collected:
         for rule in cf_rules:
             ws.conditional_formatting.add(target, rule)
@@ -1744,7 +1691,7 @@ def retarget_conditional_formatting(ws, last_row: int):
 def patch_dropdowns(path: Path, last_row: int, data_rows: list[int]):
     """openpyxl выбрасывает x14-валидацию. Возвращаем списки статуса и типа оплаты."""
     status_ref = compact_sqref("C", data_rows)
-    pay_ref = compact_sqref("S", data_rows)
+    pay_ref = compact_sqref("T", data_rows)
     block = (
         "<extLst><ext uri=\"{CCE6A557-97BC-4b89-ADB6-D9C93CAAB3DF}\" "
         "xmlns:x14=\"http://schemas.microsoft.com/office/spreadsheetml/2009/9/main\">"
@@ -1800,13 +1747,13 @@ def compact_sqref(column: str, rows: list[int]) -> str:
 
 def save_history(path: Path, ordered, file_date: date, source_name: str):
     rows = {}
-    for category, _section, items in iter_ordered_sections(ordered):
+    for _section, items in iter_ordered_sections(ordered):
         for item in items:
             if not item.key:
                 continue
             payload = {
                 "section": item.section,
-                "category": category,
+                "category": norm_text(item.values[IDX_CATEGORY]),
                 "planned": item.hist.get("planned") or norm_text(item.values[1]),
                 "comment_kind": item.hist.get("comment_kind") or "",
                 "point_date_changes": item.hist.get("point_date_changes") or 0,
@@ -1829,29 +1776,24 @@ def write_changes(path: Path, file_date: date, ordered, changes, dropped, notes)
     counts = {name: 0 for name in SECTIONS}
     finished_emit = 0
     by_category = {}
-    for category, section, rows in iter_ordered_sections(ordered):
+    for section, rows in iter_ordered_sections(ordered):
         counts[section] = counts.get(section, 0) + len(rows)
-        by_category.setdefault(category, {name: 0 for name in SECTIONS})
-        by_category[category][section] += len(rows)
         if section == "Завершен":
             finished_emit += len(finished_rows_for_workbook(rows))
+        for item in rows:
+            cat = norm_text(item.values[IDX_CATEGORY]) or "(пусто)"
+            by_category[cat] = by_category.get(cat, 0) + 1
     lines = [
         f"Клиентская таблица на {file_date.strftime('%d.%m.%Y')}",
         "",
-        "Структура листа: сверху актуальные заказы ROTABLE → EXPENDABLE → ASSETS → ПРОЧЕЕ,",
-        "внизу общие «Завершен» и «Отменен» без нарезки по отделам. ASSETS — эвристика по описанию.",
+        "Структура листа: статусы подряд как раньше; после UoM — столбец Category из таблицы 1.",
         "",
-        "Строк по категориям:",
+        "Строк по Category:",
     ]
-    for category in sorted(by_category.keys(), key=category_sort_key):
-        total = sum(by_category[category].values())
-        lines.append(f"  {category}: {total}")
-        for name in SECTIONS:
-            n = by_category[category].get(name, 0)
-            if n:
-                lines.append(f"    {name}: {n}")
+    for category in sorted(by_category.keys()):
+        lines.append(f"  {category}: {by_category[category]}")
     lines.append("")
-    lines.append("Строк по разделам (все категории):")
+    lines.append("Строк по разделам:")
     for name in SECTIONS:
         if name == "Завершен":
             lines.append(
@@ -1888,7 +1830,7 @@ def write_changes(path: Path, file_date: date, ordered, changes, dropped, notes)
 
 def self_check(ordered, output: Path, file_date: date):
     index = {}
-    for _category, section, rows in iter_ordered_sections(ordered):
+    for section, rows in iter_ordered_sections(ordered):
         for item in rows:
             index[(norm_inv(item.values[3]), norm_pn(item.values[5]))] = (section, item.values)
     errors = []
@@ -1919,46 +1861,42 @@ def self_check(ordered, output: Path, file_date: date):
                 errors.append(f"{key}: ожидался раздел {section}, получен {found[0]}")
     if ("", "622-6263-003") in {
         (norm_pn(v[5]),)
-        for _c, _s, rows in iter_ordered_sections(ordered)
+        for _s, rows in iter_ordered_sections(ordered)
         for v in [r.values for r in rows]
     }:
         errors.append("ON HOLD попал в таблицу")
-    categories_seen = []
-    for category, _section, rows in iter_ordered_sections(ordered):
-        if category not in categories_seen:
-            categories_seen.append(category)
+    categories_seen = set()
+    for _section, rows in iter_ordered_sections(ordered):
         for item in rows:
-            if is_warranty_text(*item.values[:20]):
+            cat = norm_text(item.values[IDX_CATEGORY])
+            if cat:
+                categories_seen.add(cat.upper())
+            if is_warranty_text(*item.values[:CLIENT_WIDTH]):
                 errors.append(f"гарантия в выдаче: {item.values[3]} {item.values[5]}")
             if item.section == "Требует внимания" and item.values[1] != "N/A":
                 errors.append(f"у «требует внимания» план должен быть N/A: {item.values[5]} = {item.values[1]!r}")
             order_text = norm_text(item.values[4])
             if order_text and any(token in order_text.lower() for token in ("предоплат", "доплат", "%", "строк")):
                 errors.append(f"в номере заказа лишний текст: {item.values[5]} {order_text!r}")
-            if item.section == "Ожидает аванса" and any(not cell_blank(item.values[idx]) for idx in (1, 10, 12, 13)):
+            if item.section == "Ожидает аванса" and any(
+                not cell_blank(item.values[idx]) for idx in (1, IDX_START, IDX_DEADLINE, IDX_ACTUAL)
+            ):
                 errors.append(f"в «ожидает аванса» заполнена дата: {item.values[5]}")
             if item.section not in {"Отменен", "Ожидает аванса", "Завершен"} and (
-                cell_blank(item.values[10]) or cell_blank(item.values[12])
+                cell_blank(item.values[IDX_START]) or cell_blank(item.values[IDX_DEADLINE])
             ):
                 errors.append(f"пустая дата взятия или крайняя дата: {item.section} {item.values[3]} {item.values[5]}")
-    if file_date >= date(2026, 12, 1):
+    if file_date >= date(2026, 12, 7):
         if "ROTABLE" not in categories_seen or "EXPENDABLE" not in categories_seen:
-            errors.append(f"ожидал блоки ROTABLE и EXPENDABLE, получил {categories_seen}")
-        if categories_seen and categories_seen[0] != "ROTABLE":
-            errors.append(f"первым блоком должен быть ROTABLE, получил {categories_seen}")
-        with zipfile.ZipFile(output) as book:
-            sheet_xml = book.read("xl/worksheets/sheet1.xml").decode("utf-8")
-        if "ROTABLE" not in sheet_xml or "EXPENDABLE" not in sheet_xml:
-            errors.append("в готовом файле нет баннеров ROTABLE/EXPENDABLE")
-        # «Завершен» должен идти после отделов: ищем порядок баннеров в выдаче.
-        banner_order = []
-        for _category, section, rows in iter_ordered_sections(ordered):
-            if section != "Завершен" and rows and _category not in banner_order:
-                banner_order.append(_category)
-        if "ASSETS" in categories_seen and "ASSETS" not in banner_order and not any(
-            rows for cat, sec, rows in iter_ordered_sections(ordered) if cat == "ASSETS" and sec != "Завершен" and rows
-        ):
-            pass  # ASSETS может быть только в завершённых — это нормально для эксперимента
+            errors.append(f"ожидал Category ROTABLE и EXPENDABLE, получил {sorted(categories_seen)}")
+        wb_check = openpyxl.load_workbook(output, data_only=False)
+        ws_check = wb_check.active
+        header_k = str(ws_check.cell(1, 11).value or "")
+        if "ategor" not in header_k.lower():
+            errors.append(f"столбец K должен быть Category, сейчас {header_k!r}")
+        # Баннеров отделов больше нет — первый баннер статуса, не ROTABLE.
+        if ws_check.cell(2, 6).value == "ROTABLE":
+            errors.append("на листе снова баннер отдела ROTABLE — разбиение должно быть отключено")
     with zipfile.ZipFile(output) as book:
         xml = book.read("xl/worksheets/sheet1.xml").decode("utf-8")
         dropdown = book.read("xl/worksheets/sheet2.xml").decode("utf-8")
@@ -1975,23 +1913,23 @@ def self_check(ordered, output: Path, file_date: date):
     # Жёсткие проверки дат/партий от первой сборки 13.10 — только для того прогона.
     if file_date == date(2026, 10, 13):
         kept = index.get(("2062611445", "002A0096-1"))
-        if not kept or kept[1][10] != "10.06.2026" or kept[1][12] != "10.07.2026":
-            errors.append(f"даты образца 002A0096-1 изменились: {None if not kept else (kept[1][10], kept[1][12])}")
+        if not kept or kept[1][IDX_START] != "10.06.2026" or kept[1][IDX_DEADLINE] != "10.07.2026":
+            errors.append(f"даты образца 002A0096-1 изменились: {None if not kept else (kept[1][IDX_START], kept[1][IDX_DEADLINE])}")
         closed = index.get(("26032611272", "R287P04"))
-        if not closed or closed[0] != "Завершен" or closed[1][10] != "26.03.2026" or closed[1][12] != "25.04.2026":
-            errors.append(f"пустые даты R287P04 не взяты из таблицы 1: {None if not closed else (closed[0], closed[1][10], closed[1][12])}")
+        if not closed or closed[0] != "Завершен" or closed[1][IDX_START] != "26.03.2026" or closed[1][IDX_DEADLINE] != "25.04.2026":
+            errors.append(f"пустые даты R287P04 не взяты из таблицы 1: {None if not closed else (closed[0], closed[1][IDX_START], closed[1][IDX_DEADLINE])}")
         advance = index.get(("7102613425", "2116M23P01"))
-        if advance and advance[0] == "Ожидает аванса" and any(not cell_blank(advance[1][idx]) for idx in (1, 10, 12, 13)):
-            errors.append(f"в авансе 2116M23P01 стоят даты: {(advance[1][1], advance[1][10], advance[1][12], advance[1][13])}")
+        if advance and advance[0] == "Ожидает аванса" and any(not cell_blank(advance[1][idx]) for idx in (1, IDX_START, IDX_DEADLINE, IDX_ACTUAL)):
+            errors.append(f"в авансе 2116M23P01 стоят даты: {(advance[1][1], advance[1][IDX_START], advance[1][IDX_DEADLINE], advance[1][IDX_ACTUAL])}")
         moved = index.get(("22072613105", "3291214-2"))
-        if not moved or moved[1][10] != "22.07.2026" or moved[1][12] != "16.08.2026":
-            errors.append(f"пустые даты 3291214-2 не взяты из таблицы 1: {None if not moved else (moved[1][10], moved[1][12])}")
+        if not moved or moved[1][IDX_START] != "22.07.2026" or moved[1][IDX_DEADLINE] != "16.08.2026":
+            errors.append(f"пустые даты 3291214-2 не взяты из таблицы 1: {None if not moved else (moved[1][IDX_START], moved[1][IDX_DEADLINE])}")
         kept_doubt = index.get(("27072610055", "69-37325-135"))
-        if not kept_doubt or kept_doubt[1][10] != "15.08.2026" or kept_doubt[1][12] != "15.09.2026":
-            errors.append(f"дата образца 69-37325-135 затёрта таблицей 1: {None if not kept_doubt else (kept_doubt[1][10], kept_doubt[1][12])}")
+        if not kept_doubt or kept_doubt[1][IDX_START] != "15.08.2026" or kept_doubt[1][IDX_DEADLINE] != "15.09.2026":
+            errors.append(f"дата образца 69-37325-135 затёрта таблицей 1: {None if not kept_doubt else (kept_doubt[1][IDX_START], kept_doubt[1][IDX_DEADLINE])}")
         fresh = index.get(("7102610555", "J816P086A"))
-        if not fresh or fresh[1][10] != "07.10.2026" or fresh[1][12] != "06.12.2026":
-            errors.append(f"новый заказ взял не те даты: {None if not fresh else (fresh[1][10], fresh[1][12])}")
+        if not fresh or fresh[1][IDX_START] != "07.10.2026" or fresh[1][IDX_DEADLINE] != "06.12.2026":
+            errors.append(f"новый заказ взял не те даты: {None if not fresh else (fresh[1][IDX_START], fresh[1][IDX_DEADLINE])}")
         order_cell = index.get(("7102613425", "2116M23P01"))
         if not order_cell or order_cell[1][4] != "DDP MOW\nP20657726":
             errors.append(f"номер заказа: {None if not order_cell else order_cell[1][4]!r}")
