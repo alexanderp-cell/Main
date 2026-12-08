@@ -305,6 +305,8 @@ def kpi_block(ws, start, year, autumn, year_debt, autumn_debt):
         ("Средний фактический срок, дн.", year["lead_avg"], autumn["lead_avg"], "days"),
         ("Медиана срока, дн.", year["lead_med"], autumn["lead_med"], "days"),
         ("Позиций в среднем сроке", year["lead_n"], autumn["lead_n"], "int"),
+        ("Не вошли: продажа со склада", year["lead_skip_stock_n"], autumn["lead_skip_stock_n"], "int"),
+        ("Не вошли: lead time > 5", year["lead_skip_long_n"], autumn["lead_skip_long_n"], "int"),
         ("Обещанный срок, дн.", year["plan_avg"], autumn["plan_avg"], "days"),
         ("Опоздание к плану, дн.", year["slip_avg"], autumn["slip_avg"], "days"),
         ("В срок, %", year["ontime_pct"], autumn["ontime_pct"], "pct"),
@@ -362,7 +364,7 @@ def write_headline(ws, year, autumn, year_debt, autumn_debt):
         (1, "E8F6F8", NAVY, "Сумма заказов", year["sale"], autumn["sale"], '#,##0', "без отмен и возвратов", f"{year['book_n']} поз. · {year['invoices']} счетов"),
         (3, "E5F6EC", "1D6B45", "Оплачено клиентом", year["paid"], autumn["paid"], '#,##0', "первая группа + завершающий", "деньги, которые уже пришли"),
         (5, "FFF6E8", "8A5A12", "Остаток клиенту", year["rem"], autumn["rem"], '#,##0', "столбец остатка к оплате", "по закрытым и актуальным"),
-        (7, "F4FAFB", NAVY, "Средний срок", year["lead_avg"], autumn["lead_avg"], '0.0" дн."', f"медиана {year['lead_med']} · {year['lead_n']} поз.", "включая отгруженные с фактом"),
+        (7, "F4FAFB", NAVY, "Средний срок", year["lead_avg"], autumn["lead_avg"], '0.0" дн."', f"медиана {year['lead_med']} · {year['lead_n']} поз.", "без склада и без lead time > 5"),
     ]
     for col, color, edge, title, value, autumn_value, fmt, hint, foot in cards:
         fill = PatternFill("solid", fgColor=color)
@@ -591,13 +593,13 @@ def build(rows, year_kpis, autumn_kpis, method):
             "Сроки 2026",
             sorted([row for row in year if row["in_lead"]], key=lambda row: -(row["days_fact"] or 0)),
             "Позиции, из которых посчитан средний срок за 2026",
-            "Есть фактическая дата, срок от нуля дней, статус не отмена и не возврат. Сюда входят и 4 FINISHED, и отгруженные.",
+            "Есть фактическая дата, срок от нуля дней, статус не отмена и не возврат. Сюда входят и 4 FINISHED, и отгруженные. Продажа со склада и Lead time больше 5 не входят.",
         ),
         (
             "Сроки осень+дек",
             sorted([row for row in autumn if row["in_lead"]], key=lambda row: -(row["days_fact"] or 0)),
             "Позиции среднего срока за осень и декабрь 2026",
-            "Те же правила, дата взятия в работу с 1 сентября по 31 декабря.",
+            "Те же правила, включая исключение склада и Lead time больше 5. Дата взятия в работу с 1 сентября по 31 декабря.",
         ),
         (
             "Просрочка 2026",

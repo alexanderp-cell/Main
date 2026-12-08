@@ -12,6 +12,8 @@ Autumn view: work-start in September–December 2026.
 
 Lead time (actual) = W − Q, in days. The average includes every non-cancelled
 row that has both dates, so FINISHED and shipped-but-not-closed sit together.
+Warehouse sales (column X, «продажа со склада») and rows whose column S lead
+time is a number above 5 are left out of that average.
 Promised lead time = V − Q. Lateness vs plan = W − V for delivered rows, and
 as-of date − V for rows that are still open.
 
@@ -21,6 +23,7 @@ Active = any status other than FINISHED, CANCELLED and REFUND.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from collections import defaultdict
 from datetime import date, datetime
@@ -102,10 +105,41 @@ def bucket_of(status: str) -> str:
     return "active"
 
 
+def lead_number(value):
+    """Largest figure in column S. Excel sometimes stores 6 as 1900-01-06."""
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, datetime):
+        if value.year == 1900 and value.month == 1:
+            return float(value.day)
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    found = [float(piece.replace(",", ".")) for piece in re.findall(r"\d+(?:[.,]\d+)?", str(value))]
+    if not found:
+        return None
+    return max(found)
+
+
 def lead_label(value) -> str:
-    if value is None or isinstance(value, datetime):
+    if isinstance(value, datetime):
+        number = lead_number(value)
+        if number is not None:
+            return str(int(number)) if number.is_integer() else str(number)
+        return value.strftime("%d.%m.%Y")
+    if value is None:
         return ""
     return text(value)
+
+
+def warehouse_sale(row) -> bool:
+    supply = row.get("supply", "").lower().replace("ё", "е")
+    return "со склада" in supply
+
+
+def long_catalog_lead(row) -> bool:
+    number = row.get("lead_num")
+    return number is not None and number > 5
 
 
 def load_rows(path: Path):
@@ -179,7 +213,9 @@ def load_rows(path: Path):
                 "pay1d": iso(raw[43]),
                 "pay2d": iso(raw[45]),
                 "pay_type": text(raw[42]) or "—",
+                "supply": text(raw[23]),
                 "lead": lead_label(raw[18]),
+                "lead_num": lead_number(raw[18]),
                 "prio": text(raw[20]),
                 "count_money": True,
                 "in_lead": False,
@@ -275,7 +311,12 @@ def mark_flags(rows):
         in_book = row["count_money"] and row["bucket"] in ("active", "finished")
         fact_days = row["days_fact"]
         row["in_lead"] = bool(
-            in_book and fact_days is not None and fact_days >= 0 and row["fact"]
+            in_book
+            and fact_days is not None
+            and fact_days >= 0
+            and row["fact"]
+            and not warehouse_sale(row)
+            and not long_catalog_lead(row)
         )
         row["overdue"] = None
         if (
@@ -306,7 +347,20 @@ def aggregate(rows):
     book = [row for row in rows if row["count_money"] and row["bucket"] in ("active", "finished")]
     cancelled = [row for row in rows if row["count_money"] and row["bucket"] == "cancelled"]
     refunds = [row for row in rows if row["count_money"] and row["bucket"] == "refund"]
+    lead_pool = [
+        row
+        for row in rows
+        if row["count_money"]
+        and row["bucket"] in ("active", "finished")
+        and row["fact"]
+        and row["days_fact"] is not None
+        and row["days_fact"] >= 0
+    ]
+    skip_stock = [row for row in lead_pool if warehouse_sale(row)]
+    skip_long = [row for row in lead_pool if not warehouse_sale(row) and long_catalog_lead(row)]
     lead = [row for row in rows if row["in_lead"]]
+    if len(lead) + len(skip_stock) + len(skip_long) != len(lead_pool):
+        raise SystemExit("lead exclusion does not match the rows that have a fact date")
     strong = [row for row in rows if row["overdue"] == "strong"]
     mild = [row for row in rows if row["overdue"] == "mild"]
     active = [row for row in book if row["bucket"] == "active"]
@@ -398,6 +452,8 @@ def aggregate(rows):
         "refund_paid": total(refunds, "paid"),
         "shadow_n": sum(1 for row in rows if row["shadow"]),
         "lead_n": len(lead),
+        "lead_skip_stock_n": len(skip_stock),
+        "lead_skip_long_n": len(skip_long),
         "lead_avg": _avg(lead_days),
         "lead_med": _med(lead_days),
         "plan_avg": _avg(plan_days),
@@ -446,7 +502,12 @@ def assert_consistent(rows, kpis):
     for row in rows:
         if row["overdue"] and (row["fact"] or row["bucket"] != "active" or not row["count_money"]):
             raise SystemExit(f"bad overdue flag {row['inv']} {row['pn']}")
-        if row["in_lead"] and (not row["fact"] or not row["count_money"]):
+        if row["in_lead"] and (
+            not row["fact"]
+            or not row["count_money"]
+            or warehouse_sale(row)
+            or long_catalog_lead(row)
+        ):
             raise SystemExit(f"bad lead flag {row['inv']} {row['pn']}")
     month_sale = round(sum(item["sale"] for item in kpis["months"]), 2)
     if abs(month_sale - kpis["sale"]) > 0.05:
@@ -790,7 +851,7 @@ function renderKpis(kpis) {
     kpi("Сумма заказов", money(kpis.sale) + " USD", int(kpis.book_n) + " поз. · " + int(kpis.invoices) + " счетов, без отмен и возвратов"),
     kpi("Оплачено клиентом", money(kpis.paid) + " USD", "первая группа + завершающий платёж"),
     kpi("Остаток к оплате", money(kpis.rem) + " USD", "столбец «остаток к оплате клиентом»"),
-    kpi("Средний срок поставки", num(kpis.lead_avg, 1) + " дн.", "медиана " + num(kpis.lead_med, 1) + " · " + int(kpis.lead_n) + " поз. с фактом, включая отгруженные"),
+    kpi("Средний срок поставки", num(kpis.lead_avg, 1) + " дн.", "медиана " + num(kpis.lead_med, 1) + " · " + int(kpis.lead_n) + " поз., без склада и без lead time > 5"),
     kpi("Обещанный срок", num(kpis.plan_avg, 1) + " дн.", "крайняя дата − взятие в работу, те же позиции"),
     kpi("Опоздание к плану", (kpis.slip_avg > 0 ? "+" : "") + num(kpis.slip_avg, 1) + " дн.", "в срок " + num(kpis.ontime_pct, 1) + "% · " + int(kpis.ontime_n) + " из " + int(kpis.ontime_base)),
     kpi("Сильно просрочены, 14+ дн.", int(kpis.strong_n) + " поз.", money(kpis.strong_sale) + " USD · остаток " + money(kpis.strong_rem), " alert"),
@@ -823,8 +884,10 @@ function renderLead(rows, kpis) {
   extra.textContent =
     "В средний входят и закрытые (4 FINISHED), и отгруженные с фактической датой, но ещё не FINISHED: " +
     int(kpis.open_ship_n) + " поз., их собственный средний " + num(kpis.open_ship_avg, 1) +
-    " дн. Только Lead time = STK: " + num(kpis.stk_avg, 1) + " дн. (" + int(kpis.stk_n) +
-    " поз.) — так считался прошлый общий отчёт, здесь это справочная цифра. Статус 3 SHIPPED без фактической даты в средний не входит.";
+    " дн. Не входят продажи со склада (столбец «Тип поставки») и позиции, у которых в Lead time цифра больше 5: " +
+    int(kpis.lead_skip_stock_n) + " и " + int(kpis.lead_skip_long_n) +
+    " поз. Только Lead time = STK: " + num(kpis.stk_avg, 1) + " дн. (" + int(kpis.stk_n) +
+    " поз.) — справочная цифра внутри того же отбора. Статус 3 SHIPPED без фактической даты в средний не входит.";
   card.append(extra);
 
   const leadRows = rows.filter((row) => row.in_lead);
@@ -1142,7 +1205,9 @@ def build_method(meta, shadow_n):
         "Фактический срок = фактическая дата поставки минус дата взятия в работу. Обещанный срок = крайняя дата поставки минус дата взятия в работу. "
         "Отклонение = фактическая дата минус крайняя. В средний срок входят позиции с обеими датами и сроком от нуля дней, кроме отменённых и возвратов. "
         "Сюда попадают и 4 FINISHED, и отгруженные (в том числе 3 SHIPPED, гарантия и прочие статусы), если фактическая дата заполнена. "
-        "Отменённые и возвраты в средний срок не входят.",
+        "Не входят продажи со склада: в столбце «Тип поставки» стоит «Продажа со склада», в том числе «Продажа со склада СИРИУС». "
+        "Не входят позиции, у которых в столбце Lead time цифра больше 5 (7, 10, 14, 30 и формулировки вроде «10 days» или «7-12 дней»). "
+        "STK и цифра 5 или меньше в среднем сроке остаются. Отменённые и возвраты в средний срок не входят.",
         f"Актуальный заказ — любой статус, кроме 4 FINISHED, 5 CANCELLED и 7 REFUND. Сильно просрочен на срезе {AS_OF.strftime('%d.%m.%Y')}: "
         f"актуальный, без фактической даты, и крайняя дата была {STRONG_DAYS} дней назад или раньше. Порог в карточке можно переключить на 7, 30 или 60 дней. "
         "Позиции 3 SHIPPED без фактической даты в средний срок не попадают и, если план уже прошёл, стоят в просрочке.",
