@@ -44,6 +44,78 @@ total_fill = PatternFill("solid", fgColor=TOTAL)
 cyan_fill = PatternFill("solid", fgColor=CYAN)
 wrap = Alignment(wrap_text=True, vertical="center")
 center = Alignment(vertical="center")
+big_font = Font(name="Calibri", bold=True, color=NAVY, size=22)
+card_title = Font(name="Calibri", bold=True, color=NAVY, size=12)
+debt_title = Font(name="Calibri", bold=True, color="9C2F1A", size=14)
+advance_title = Font(name="Calibri", bold=True, color="8A5A12", size=14)
+no_side = Side(style=None)
+
+
+def is_shipped(row):
+    return bool(row.get("fact")) or "SHIPPED" in str(row.get("status", "")).upper()
+
+
+def is_receivable(row):
+    return (
+        row["count_money"]
+        and row["bucket"] not in ("cancelled", "refund")
+        and is_shipped(row)
+        and row["rem"] > 0.01
+    )
+
+
+def is_advance(row):
+    return (
+        row["count_money"]
+        and row["bucket"] not in ("cancelled", "refund")
+        and not is_shipped(row)
+        and row["paid"] > 0.01
+    )
+
+
+def debt_pack(rows):
+    receivables = [row for row in rows if is_receivable(row)]
+    advances = [row for row in rows if is_advance(row)]
+
+    def pack(part, amount_key):
+        return {
+            "rows": part,
+            "n": len(part),
+            "amount": round(sum(row[amount_key] for row in part), 2),
+            "sale": round(sum(row["sale"] for row in part), 2),
+            "paid": round(sum(row["paid"] for row in part), 2),
+            "rem": round(sum(row["rem"] for row in part), 2),
+            "unpaid": sum(1 for row in part if row["paid"] <= 0.01),
+            "partial": sum(1 for row in part if row["paid"] > 0.01 and row["rem"] > 0.01),
+            "full": sum(1 for row in part if row["paid"] > 0.01 and row["rem"] <= 0.01),
+        }
+
+    return {"ar": pack(receivables, "rem"), "adv": pack(advances, "paid")}
+
+
+def fill_block(ws, row, col, height, width, fill, edge):
+    border_color = Side(style="medium", color=edge)
+    for r in range(row, row + height):
+        for c in range(col, col + width):
+            cell = ws.cell(r, c)
+            cell.fill = fill
+            cell.border = Border(
+                left=border_color if c == col else no_side,
+                right=border_color if c == col + width - 1 else no_side,
+                top=border_color if r == row else no_side,
+                bottom=border_color if r == row + height - 1 else no_side,
+            )
+
+
+def put(ws, row, col, width, value, font, fmt=None, align=None):
+    cell = ws.cell(row, col, value)
+    cell.font = font
+    cell.alignment = align or Alignment(vertical="center", wrap_text=True)
+    if fmt:
+        cell.number_format = fmt
+    if width > 1:
+        ws.merge_cells(start_row=row, start_column=col, end_row=row, end_column=col + width - 1)
+    return cell
 
 
 def load_summary():
@@ -208,7 +280,7 @@ def write_orders(ws, rows, title, note):
         ws.cell(5, 1, "Таких заказов нет.").font = muted_font
 
 
-def kpi_block(ws, start, year, autumn):
+def kpi_block(ws, start, year, autumn, year_debt, autumn_debt):
     headers = ["Показатель", "Весь 2026", "Осень и декабрь 2026"]
     for col, name in enumerate(headers, 1):
         style_header(ws.cell(start, col, name))
@@ -218,6 +290,10 @@ def kpi_block(ws, start, year, autumn):
         ("Сумма заказов, USD", year["sale"], autumn["sale"], "money"),
         ("Оплачено клиентом, USD", year["paid"], autumn["paid"], "money"),
         ("Остаток к оплате, USD", year["rem"], autumn["rem"], "money"),
+        ("Дебиторская задолженность, USD", year_debt["ar"]["amount"], autumn_debt["ar"]["amount"], "money"),
+        ("Дебиторская, позиций", year_debt["ar"]["n"], autumn_debt["ar"]["n"], "int"),
+        ("Кредиторская задолженность, USD", year_debt["adv"]["amount"], autumn_debt["adv"]["amount"], "money"),
+        ("Кредиторская, позиций", year_debt["adv"]["n"], autumn_debt["adv"]["n"], "int"),
         ("Закрытые, позиций", year["finished_n"], autumn["finished_n"], "int"),
         ("Закрытые, сумма", year["finished_sale"], autumn["finished_sale"], "money"),
         ("Закрытые, оплачено", year["finished_paid"], autumn["finished_paid"], "money"),
@@ -265,34 +341,103 @@ def kpi_block(ws, start, year, autumn):
             cell = ws.cell(excel_row, col, value)
             apply_value(cell, kind)
             cell.font = bold_font if "Сильно" in label or label in ("Сумма заказов, USD", "Оплачено клиентом, USD", "Остаток к оплате, USD") else label_font
-        if "Сильно" in label:
-            for col in range(1, 4):
-                ws.cell(excel_row, col).fill = late_fill
+        if "Дебитор" in label:
+            tone = late_fill
+        elif "Кредитор" in label:
+            tone = warn_fill
+        elif "Сильно" in label:
+            tone = late_fill
         elif label in ("Сумма заказов, USD", "Оплачено клиентом, USD", "Остаток к оплате, USD", "Средний фактический срок, дн."):
+            tone = total_fill
+        else:
+            tone = None
+        if tone is not None:
             for col in range(1, 4):
-                ws.cell(excel_row, col).fill = total_fill
+                ws.cell(excel_row, col).fill = tone
     return start + len(rows)
 
 
-def write_summary(ws, year, autumn, method):
+def write_headline(ws, year, autumn, year_debt, autumn_debt):
+    cards = [
+        (1, "E8F6F8", NAVY, "Сумма заказов", year["sale"], autumn["sale"], '#,##0', "без отмен и возвратов", f"{year['book_n']} поз. · {year['invoices']} счетов"),
+        (3, "E5F6EC", "1D6B45", "Оплачено клиентом", year["paid"], autumn["paid"], '#,##0', "первая группа + завершающий", "деньги, которые уже пришли"),
+        (5, "FFF6E8", "8A5A12", "Остаток клиенту", year["rem"], autumn["rem"], '#,##0', "столбец остатка к оплате", "по закрытым и актуальным"),
+        (7, "F4FAFB", NAVY, "Средний срок", year["lead_avg"], autumn["lead_avg"], '0.0" дн."', f"медиана {year['lead_med']} · {year['lead_n']} поз.", "включая отгруженные с фактом"),
+    ]
+    for col, color, edge, title, value, autumn_value, fmt, hint, foot in cards:
+        fill = PatternFill("solid", fgColor=color)
+        fill_block(ws, 4, col, 5, 2, fill, edge)
+        put(ws, 4, col, 2, title, card_title)
+        number = put(ws, 5, col, 2, value, big_font, fmt)
+        number.font = Font(name="Calibri", bold=True, color=edge, size=22)
+        put(ws, 6, col, 2, hint, muted_font)
+        put(ws, 7, col, 2, foot, muted_font)
+    captions = [
+        (1, f"осень {autumn['sale']:,.0f} USD".replace(",", " ")),
+        (3, f"осень {autumn['paid']:,.0f} USD".replace(",", " ")),
+        (5, f"осень {autumn['rem']:,.0f} USD".replace(",", " ")),
+        (7, f"осень {autumn['lead_avg']:.1f} дн."),
+    ]
+    for col, text in captions:
+        put(ws, 8, col, 2, text, Font(name="Calibri", bold=True, color=NAVY, size=12))
+
+    ar, adv = year_debt["ar"], year_debt["adv"]
+    ar_a, adv_a = autumn_debt["ar"], autumn_debt["adv"]
+    fill_block(ws, 10, 1, 7, 4, PatternFill("solid", fgColor="FDE8E4"), "9C2F1A")
+    fill_block(ws, 10, 5, 7, 4, PatternFill("solid", fgColor="FFF4E0"), "8A5A12")
+    put(ws, 10, 1, 4, "ДЕБИТОРСКАЯ ЗАДОЛЖЕННОСТЬ", debt_title)
+    put(ws, 10, 5, 4, "КРЕДИТОРСКАЯ ЗАДОЛЖЕННОСТЬ", advance_title)
+    put(ws, 11, 1, 4, "Уже отгружено, оплата в наш адрес ещё не закрыта", muted_font)
+    put(ws, 11, 5, 4, "Оплачено частично или полностью, ещё не отгружено", muted_font)
+    put(ws, 12, 1, 4, ar["amount"], Font(name="Calibri", bold=True, color="9C2F1A", size=26), '#,##0" USD"')
+    put(ws, 12, 5, 4, adv["amount"], Font(name="Calibri", bold=True, color="8A5A12", size=26), '#,##0" USD"')
+    put(ws, 13, 1, 4, f"{ar['n']} позиций · без оплаты {ar['unpaid']} · частично {ar['partial']}", label_font)
+    put(ws, 13, 5, 4, f"{adv['n']} позиций · частично {adv['partial']} · полностью {adv['full']}", label_font)
+    put(ws, 14, 1, 4, f"осень {ar_a['amount']:,.0f} USD · {ar_a['n']} поз.".replace(",", " "), bold_font)
+    put(ws, 14, 5, 4, f"осень {adv_a['amount']:,.0f} USD · {adv_a['n']} поз.".replace(",", " "), bold_font)
+    put(ws, 15, 1, 4, "Сумма блока — остаток к оплате клиентом", muted_font)
+    put(ws, 15, 5, 4, f"Сумма блока — уже полученные деньги · заказы на {adv['sale']:,.0f} USD".replace(",", " "), muted_font)
+    for col, target, label in (
+        (1, "Дебиторка 2026", "Список 2026"),
+        (3, "Дебиторка осень", "Список осени"),
+        (5, "Кредиторка 2026", "Список 2026"),
+        (7, "Кредиторка осень", "Список осени"),
+    ):
+        link = ws.cell(16, col, label)
+        link.font = Font(name="Calibri", color="1F4E79", size=11, underline="single", bold=True)
+        link.alignment = center
+        link.hyperlink = Hyperlink(ref=link.coordinate, location=f"'{target}'!A1")
+    for row in range(4, 9):
+        ws.row_dimensions[row].height = 20
+    ws.row_dimensions[5].height = 30
+    ws.row_dimensions[12].height = 34
+    for row in (10, 11, 13, 14, 15, 16):
+        ws.row_dimensions[row].height = 18
+
+
+def write_summary(ws, year, autumn, method, year_debt, autumn_debt):
     ws.sheet_view.showGridLines = False
     ws["A1"] = "Utair · сводка по клиенту"
     ws["A1"].font = title_font
-    ws.merge_cells("A1:C1")
+    ws.merge_cells("A1:H1")
     ws["A2"] = (
         "Заказы, взятые в работу в 2026 году. Осень и декабрь — с 1 сентября по 31 декабря. "
         "Срез просрочки — 8 декабря 2026. Деньги в USD."
     )
     ws["A2"].font = muted_font
     ws["A2"].alignment = wrap
-    ws.merge_cells("A2:C2")
+    ws.merge_cells("A2:H2")
     ws.row_dimensions[1].height = 26
     ws.row_dimensions[2].height = 32
-    ws.column_dimensions["A"].width = 46
-    ws.column_dimensions["B"].width = 24
-    ws.column_dimensions["C"].width = 28
+    for letter, width in {
+        "A": 28, "B": 16, "C": 24, "D": 16, "E": 24, "F": 16, "G": 20, "H": 16, "J": 28, "K": 58
+    }.items():
+        ws.column_dimensions[letter].width = width
 
-    end = kpi_block(ws, 4, year, autumn)
+    write_headline(ws, year, autumn, year_debt, autumn_debt)
+    ws.cell(18, 1, "Подробно").font = section_font
+    ws.merge_cells("A18:C18")
+    end = kpi_block(ws, 19, year, autumn, year_debt, autumn_debt)
 
     note_row = end + 2
     ws.cell(note_row, 1, "Как посчитано").font = section_font
@@ -300,16 +445,14 @@ def write_summary(ws, year, autumn, method):
         cell = ws.cell(note_row + 1 + index, 1, paragraph)
         cell.font = label_font
         cell.alignment = wrap
-        ws.merge_cells(start_row=note_row + 1 + index, start_column=1, end_row=note_row + 1 + index, end_column=3)
-        ws.row_dimensions[note_row + 1 + index].height = 48
+        ws.merge_cells(start_row=note_row + 1 + index, start_column=1, end_row=note_row + 1 + index, end_column=8)
+        ws.row_dimensions[note_row + 1 + index].height = 36
 
     month_row = note_row + len(method) + 3
     ws.cell(month_row, 1, "По месяцам взятия в работу, весь 2026").font = section_font
     month_headers = ["Месяц", "Позиций", "Сумма, USD", "Оплачено, USD", "Остаток, USD", "С фактом", "Средний срок, дн."]
     for col, name in enumerate(month_headers, 1):
         style_header(ws.cell(month_row + 1, col, name))
-        if col > 3:
-            ws.column_dimensions[get_column_letter(col)].width = 18
     for offset, item in enumerate(year["months"]):
         excel_row = month_row + 2 + offset
         values = [
@@ -358,14 +501,17 @@ def write_summary(ws, year, autumn, method):
     ws.page_setup.fitToHeight = 0
     ws.page_setup.paperSize = ws.PAPERSIZE_A4
     ws.sheet_properties.pageSetUpPr.fitToPage = True
-    ws.freeze_panes = "A5"
     ws.sheet_properties.tabColor = NAVY
 
 
 def add_sheet_list(ws):
-    ws["E4"] = "Листы"
-    ws["E4"].font = section_font
+    ws["J4"] = "Листы"
+    ws["J4"].font = section_font
     links = [
+        ("Дебиторка 2026", "Отгружено, клиент ещё должен"),
+        ("Дебиторка осень", "Та же дебиторка за сентябрь–декабрь"),
+        ("Кредиторка 2026", "Оплачено нам, ещё не отгружено"),
+        ("Кредиторка осень", "Те же авансы за сентябрь–декабрь"),
         ("Заказы 2026", "Все позиции, взятые в работу в 2026"),
         ("Заказы осень+дек", "Те же поля, только сентябрь–декабрь"),
         ("Сроки 2026", "Позиции, из которых посчитан средний срок"),
@@ -380,31 +526,55 @@ def add_sheet_list(ws):
         ("Повторы вне сумм", "Вторые строки одного счёта, в итог не входят"),
     ]
     for offset, (name, about) in enumerate(links):
-        cell = ws.cell(5 + offset, 5, name)
+        cell = ws.cell(5 + offset, 10, name)
         cell.font = link_font
         cell.hyperlink = Hyperlink(ref=cell.coordinate, location=f"'{name}'!A1")
         cell.alignment = center
-        about_cell = ws.cell(5 + offset, 6, about)
+        about_cell = ws.cell(5 + offset, 11, about)
         about_cell.font = muted_font
         about_cell.alignment = center
-    ws.column_dimensions["E"].width = 26
-    ws.column_dimensions["F"].width = 62
 
 
 def build(rows, year_kpis, autumn_kpis, method):
     prepared = [prepare(row) for row in rows]
     year = prepared
     autumn = [row for row in prepared if row["month"] >= 9]
+    year_debt = debt_pack(year)
+    autumn_debt = debt_pack(autumn)
 
     book = Workbook()
     summary = book.active
     summary.title = "Сводка"
-    write_summary(summary, year_kpis, autumn_kpis, method)
+    write_summary(summary, year_kpis, autumn_kpis, method, year_debt, autumn_debt)
 
     def dated(part, key):
         return sorted(part, key=lambda row: (row[key] is None, -(row[key] or 0), row["start"] or ""))
 
     sheets = [
+        (
+            "Дебиторка 2026",
+            sorted(year_debt["ar"]["rows"], key=lambda row: -row["rem"]),
+            "Дебиторская задолженность · весь 2026",
+            "Уже отгружено (есть фактическая дата или статус 3 SHIPPED), остаток к оплате клиентом больше нуля. Сумма задолженности — столбец «Остаток». Отмены и возвраты не входят.",
+        ),
+        (
+            "Дебиторка осень",
+            sorted(autumn_debt["ar"]["rows"], key=lambda row: -row["rem"]),
+            "Дебиторская задолженность · осень и декабрь 2026",
+            "Те же правила. Дата взятия в работу с 1 сентября по 31 декабря.",
+        ),
+        (
+            "Кредиторка 2026",
+            sorted(year_debt["adv"]["rows"], key=lambda row: -row["paid"]),
+            "Кредиторская задолженность · весь 2026",
+            "Оплачено частично или полностью, фактической даты нет и статус не SHIPPED. Сумма блока на сводке — уже полученные деньги, столбец «Оплачено».",
+        ),
+        (
+            "Кредиторка осень",
+            sorted(autumn_debt["adv"]["rows"], key=lambda row: -row["paid"]),
+            "Кредиторская задолженность · осень и декабрь 2026",
+            "Те же правила. Дата взятия в работу с 1 сентября по 31 декабря.",
+        ),
         (
             "Заказы 2026",
             year,
@@ -481,8 +651,10 @@ def build(rows, year_kpis, autumn_kpis, method):
     for name, part, title, note in sheets:
         ws = book.create_sheet(name)
         write_orders(ws, part, title, note)
-        if name.startswith("Просрочка"):
+        if name.startswith("Просрочка") or name.startswith("Дебиторка"):
             ws.sheet_properties.tabColor = "9C2F1A"
+        elif name.startswith("Кредиторка"):
+            ws.sheet_properties.tabColor = "8A5A12"
         elif name.startswith("Сроки"):
             ws.sheet_properties.tabColor = "1D6B45"
         elif name.startswith("Отмен"):
@@ -514,6 +686,13 @@ def main():
         f"Сильно просрочен на срезе {summary.AS_OF.strftime('%d.%m.%Y')}: актуальный, без фактической даты, "
         f"и крайняя дата была {summary.STRONG_DAYS} дней назад или раньше. "
         "Позиции 3 SHIPPED без фактической даты в средний срок не попадают и, если план уже прошёл, стоят на листе просрочки."
+    )
+    method.append(
+        "Дебиторская задолженность — уже отгруженные позиции (есть фактическая дата или статус 3 SHIPPED), "
+        "кроме отменённых и возвратов, по которым остаток к оплате клиентом больше нуля. Сумма — этот остаток. "
+        "Кредиторская задолженность — аванс клиента: оплаты уже есть, а отгрузки ещё нет "
+        "(нет фактической даты и статус не SHIPPED). Сумма — уже полученные деньги. "
+        "Повторы одного счёта в обе суммы не входят."
     )
     path = build(rows, year_kpis, autumn_kpis, method)
     print(f"wrote {path} bytes {path.stat().st_size}")
