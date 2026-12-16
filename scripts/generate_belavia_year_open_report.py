@@ -1,0 +1,608 @@
+#!/usr/bin/env python3
+"""FASTAIR — Белавиа: итоги года + открытые вопросы (дебиторка / в работе).
+
+Источник: ТАЗ (лист ORDERS).
+  · Год: выполненные поставки по W (как в category-отчётах).
+  · Дебиторка: есть W, остаток к оплате клиентом > 0, без cancel/refund/scrap/lost.
+  · В работе: нет W, те же исключённые статусы.
+"""
+
+from __future__ import annotations
+
+import argparse
+from datetime import date
+from pathlib import Path
+
+import pandas as pd
+
+from generate_completed_orders_report import (
+    CAT_EXPENDABLE,
+    CAT_ROTABLE,
+    as_money,
+    fmt_days,
+    fmt_int,
+    fmt_money,
+    html_escape,
+    infer_taz_end,
+    load_taz,
+    parse_date,
+    parse_numeric,
+    prepare,
+    report_mask,
+)
+
+CLIENT_RE = r"БЕЛАВИА|BELAVIA"
+COL_BAL = "Остаток к оплате клиентом, USD"
+COL_PAY_TYPE = "Тип оплаты"
+COL_PAY_FINAL = "Дата оплаты Клиентом\n\nЗавершающий платеж"
+MONTHS_RU = {
+    1: "янв",
+    2: "фев",
+    3: "мар",
+    4: "апр",
+    5: "май",
+    6: "июн",
+    7: "июл",
+    8: "авг",
+    9: "сен",
+    10: "окт",
+    11: "ноя",
+    12: "дек",
+}
+MONTHS_FULL = {
+    1: "Январь",
+    2: "Февраль",
+    3: "Март",
+    4: "Апрель",
+    5: "Май",
+    6: "Июнь",
+    7: "Июль",
+    8: "Август",
+    9: "Сентябрь",
+    10: "Октябрь",
+    11: "Ноябрь",
+    12: "Декабрь",
+}
+OPEN_STATUS_ORDER = ("1 NOT PAID", "2 PAID", "3 SHIPPED", "6 TROUBLE")
+
+
+def excluded_status(s: str) -> bool:
+    return any(tok in s for tok in ("CANCEL", "REFUND", "SCRAP", "LOST"))
+
+
+def margin_of(df: pd.DataFrame) -> float:
+    return float((df["_sale"] - df["_buy"] - df["_fee"]).sum())
+
+
+def stk_lead_days(df: pd.DataFrame) -> pd.Series:
+    """Средний срок W−Q только STK, без битых Q."""
+    if df.empty:
+        return pd.Series(dtype=float)
+    q_ok = df["_q"].map(lambda d: d is not None and getattr(d, "year", 0) >= 2020)
+    mask = (
+        df["_stk"].fillna(False)
+        & df["_q"].notna()
+        & q_ok
+        & df["_days"].notna()
+        & (df["_days"] >= 0)
+        & (df["_days"] <= 3650)
+        & df["_bucket"].isin({CAT_ROTABLE, CAT_EXPENDABLE})
+    )
+    return df.loc[mask, "_days"].astype(float)
+
+
+def kpi_block(df: pd.DataFrame) -> dict:
+    lead_days = stk_lead_days(df)
+    rev = float(df["_sale"].sum())
+    mar = margin_of(df)
+    return {
+        "orders": int(df["_invoice"].nunique()),
+        "lines": int(len(df)),
+        "revenue": rev,
+        "margin": mar,
+        "margin_pct": (100.0 * mar / rev) if rev > 0 else None,
+        "lead_avg": float(lead_days.mean()) if len(lead_days) else None,
+        "lead_n": int(len(lead_days)),
+    }
+
+
+def filter_belavia(df: pd.DataFrame) -> pd.DataFrame:
+    out = df[df["_client"].str.upper().str.contains(CLIENT_RE, regex=True)].copy()
+    out["_bal"] = (
+        out[COL_BAL].map(parse_numeric) if COL_BAL in out.columns else 0.0
+    )
+    out["_paytype"] = (
+        out[COL_PAY_TYPE].fillna("").astype(str).str.strip()
+        if COL_PAY_TYPE in out.columns
+        else ""
+    )
+    out["_pay_final"] = (
+        out[COL_PAY_FINAL].map(parse_date) if COL_PAY_FINAL in out.columns else None
+    )
+    return out
+
+
+def age_bucket(days: int) -> str:
+    if days <= 14:
+        return "0–14 дн."
+    if days <= 30:
+        return "15–30 дн."
+    if days <= 60:
+        return "31–60 дн."
+    if days <= 90:
+        return "61–90 дн."
+    return "90+ дн."
+
+
+def order_key(invoice: str) -> str:
+    # primary invoice before newline / slash variants
+    text = str(invoice or "").replace("\n", " / ").strip()
+    return text or "—"
+
+
+def render_kpi_cards(k: dict, prefix: str = "") -> str:
+    mp = f"{k['margin_pct']:.1f}%" if k["margin_pct"] is not None else "—"
+    lead = (
+        f"{fmt_days(k['lead_avg'])} дн. · {fmt_int(k['lead_n'])} поз."
+        if k["lead_avg"] is not None
+        else "—"
+    )
+    return f"""
+<div class="kpi-grid">
+  <div class="kpi"><div class="kpi-l">{prefix}Заказы</div><div class="kpi-v">{fmt_int(k['orders'])}</div></div>
+  <div class="kpi"><div class="kpi-l">Позиции</div><div class="kpi-v">{fmt_int(k['lines'])}</div></div>
+  <div class="kpi"><div class="kpi-l">Выручка</div><div class="kpi-v">{fmt_money(k['revenue'])}</div></div>
+  <div class="kpi"><div class="kpi-l">Маржа</div><div class="kpi-v">{fmt_money(k['margin'])}<span class="kpi-s">{mp}</span></div></div>
+  <div class="kpi"><div class="kpi-l">Срок STK</div><div class="kpi-v">{lead}</div></div>
+</div>"""
+
+
+def render_month_table(ytd: pd.DataFrame, year: int) -> str:
+    rows = []
+    for m in range(1, 13):
+        part = ytd[ytd["_w"].map(lambda d: getattr(d, "month", None) == m)]
+        if part.empty and m > max(
+            (getattr(d, "month", 0) for d in ytd["_w"] if pd.notna(d)), default=0
+        ):
+            continue
+        k = kpi_block(part) if not part.empty else {
+            "orders": 0, "lines": 0, "revenue": 0.0, "margin": 0.0, "margin_pct": None,
+            "lead_avg": None, "lead_n": 0,
+        }
+        mp = f"{k['margin_pct']:.1f}%" if k["margin_pct"] is not None else "—"
+        rows.append(
+            "<tr>"
+            f"<td>{MONTHS_FULL[m]}</td>"
+            f"<td class='num'>{fmt_int(k['orders'])}</td>"
+            f"<td class='num'>{fmt_int(k['lines'])}</td>"
+            f"<td class='num'>{fmt_money(k['revenue'])}</td>"
+            f"<td class='num'>{fmt_money(k['margin'])}</td>"
+            f"<td class='num'>{mp}</td>"
+            "</tr>"
+        )
+    body = "\n".join(rows) if rows else "<tr><td colspan='6'>Нет данных</td></tr>"
+    return f"""
+<table class="data">
+  <thead><tr>
+    <th>Месяц {year}</th><th class="num">Заказы</th><th class="num">Поз.</th>
+    <th class="num">Выручка</th><th class="num">Маржа</th><th class="num">%</th>
+  </tr></thead>
+  <tbody>{body}</tbody>
+</table>"""
+
+
+def render_bucket_split(ytd: pd.DataFrame) -> str:
+    parts = []
+    for key, title in ((CAT_ROTABLE, "ROTABLE (+GSE/KIT)"), (CAT_EXPENDABLE, "EXPENDABLE (+consumable)")):
+        part = ytd[ytd["_bucket"] == key]
+        k = kpi_block(part) if not part.empty else {
+            "orders": 0, "lines": 0, "revenue": 0.0, "margin": 0.0,
+            "margin_pct": None, "lead_avg": None, "lead_n": 0,
+        }
+        mp = f"{k['margin_pct']:.1f}%" if k["margin_pct"] is not None else "—"
+        parts.append(
+            f"""<div class="split-card">
+  <div class="split-t">{html_escape(title)}</div>
+  <div class="split-m">{fmt_int(k['orders'])} зак. · {fmt_int(k['lines'])} поз.</div>
+  <div class="split-v">{fmt_money(k['revenue'])}</div>
+  <div class="split-s">маржа {fmt_money(k['margin'])} · {mp}</div>
+</div>"""
+        )
+    other = ytd[~ytd["_bucket"].isin([CAT_ROTABLE, CAT_EXPENDABLE])]
+    if not other.empty:
+        k = kpi_block(other)
+        mp = f"{k['margin_pct']:.1f}%" if k["margin_pct"] is not None else "—"
+        parts.append(
+            f"""<div class="split-card">
+  <div class="split-t">Прочее</div>
+  <div class="split-m">{fmt_int(k['orders'])} зак. · {fmt_int(k['lines'])} поз.</div>
+  <div class="split-v">{fmt_money(k['revenue'])}</div>
+  <div class="split-s">маржа {fmt_money(k['margin'])} · {mp}</div>
+</div>"""
+        )
+    return '<div class="split-grid">' + "".join(parts) + "</div>"
+
+
+def render_suppliers(ytd: pd.DataFrame, top_n: int = 8) -> str:
+    if ytd.empty:
+        return "<p class='empty'>Нет поставок</p>"
+    rows = []
+    grouped = (
+        ytd.groupby("_supplier", dropna=False)
+        .agg(orders=("_invoice", "nunique"), lines=("_invoice", "size"), rev=("_sale", "sum"))
+        .sort_values("rev", ascending=False)
+        .head(top_n)
+    )
+    for name, r in grouped.iterrows():
+        part = ytd[ytd["_supplier"] == name]
+        mar = margin_of(part)
+        mp = f"{100.0 * mar / r['rev']:.1f}%" if r["rev"] > 0 else "—"
+        rows.append(
+            "<tr>"
+            f"<td>{html_escape(str(name) or '—')}</td>"
+            f"<td class='num'>{fmt_int(int(r['orders']))}</td>"
+            f"<td class='num'>{fmt_int(int(r['lines']))}</td>"
+            f"<td class='num'>{fmt_money(float(r['rev']))}</td>"
+            f"<td class='num'>{fmt_money(mar)}</td>"
+            f"<td class='num'>{mp}</td>"
+            "</tr>"
+        )
+    return f"""
+<table class="data">
+  <thead><tr>
+    <th>Поставщик</th><th class="num">Заказы</th><th class="num">Поз.</th>
+    <th class="num">Выручка</th><th class="num">Маржа</th><th class="num">%</th>
+  </tr></thead>
+  <tbody>{''.join(rows)}</tbody>
+</table>"""
+
+
+def render_debtor(df: pd.DataFrame, as_of: date) -> str:
+    ex = df["_status"].map(excluded_status)
+    mask = df["_w"].notna() & ~ex & (df["_bal"] > 0.5)
+    d = df[mask].copy()
+    if d.empty:
+        return "<p class='empty'>Открытой дебиторки нет</p>"
+    d["_age"] = d["_w"].map(
+        lambda w: (as_of - w).days if isinstance(w, date) else None
+    )
+    total_bal = float(d["_bal"].sum())
+    total_sale = float(d["_sale"].sum())
+    age_counts = (
+        d["_age"]
+        .dropna()
+        .map(lambda x: age_bucket(int(x)))
+        .value_counts()
+        .reindex(["0–14 дн.", "15–30 дн.", "31–60 дн.", "61–90 дн.", "90+ дн."], fill_value=0)
+    )
+    chips = "".join(
+        f"<span class='chip'>{html_escape(k)} · {int(v)}</span>"
+        for k, v in age_counts.items()
+        if int(v) > 0
+    )
+    d = d.sort_values(["_bal", "_w"], ascending=[False, True])
+    rows = []
+    for _, r in d.iterrows():
+        age = r["_age"]
+        age_s = f"{int(age)} дн." if age is not None else "—"
+        w = r["_w"].isoformat() if isinstance(r["_w"], date) else "—"
+        pay = html_escape(r["_paytype"]) if r["_paytype"] else "—"
+        rows.append(
+            "<tr>"
+            f"<td class='mono'>{html_escape(order_key(r['_invoice']))}</td>"
+            f"<td class='mono'>{html_escape(str(r['_pn'] or '—'))}</td>"
+            f"<td>{html_escape(str(r['_desc'] or '')[:60])}</td>"
+            f"<td>{html_escape(str(r['_status']))}</td>"
+            f"<td>{w}</td>"
+            f"<td class='num warn'>{fmt_money(float(r['_bal']))}</td>"
+            f"<td class='num'>{fmt_money(float(r['_sale']))}</td>"
+            f"<td>{age_s}</td>"
+            f"<td>{pay}</td>"
+            "</tr>"
+        )
+    return f"""
+<div class="alert">
+  <div><strong>{fmt_int(int(d['_invoice'].nunique()))}</strong> заказов ·
+       <strong>{fmt_int(len(d))}</strong> поз. ·
+       остаток <strong class="warn">{fmt_money(total_bal)}</strong>
+       (выручка позиций {fmt_money(total_sale)})</div>
+  <div class="chips">{chips}</div>
+</div>
+<table class="data compact">
+  <thead><tr>
+    <th>Счёт</th><th>P/N</th><th>Описание</th><th>Status</th><th>W</th>
+    <th class="num">Остаток</th><th class="num">Sale</th><th>Возраст</th><th>Тип оплаты</th>
+  </tr></thead>
+  <tbody>{''.join(rows)}</tbody>
+</table>"""
+
+
+def render_open(df: pd.DataFrame, as_of: date) -> str:
+    ex = df["_status"].map(excluded_status)
+    mask = df["_w"].isna() & ~ex
+    o = df[mask].copy()
+    if o.empty:
+        return "<p class='empty'>Открытых заказов в работе нет</p>"
+    o["_age"] = o["_q"].map(
+        lambda q: (as_of - q).days if isinstance(q, date) else None
+    )
+    total_sale = float(o["_sale"].sum())
+    status_bits = []
+    for st in OPEN_STATUS_ORDER:
+        part = o[o["_status"] == st]
+        if part.empty:
+            continue
+        status_bits.append(
+            f"<span class='chip'>{html_escape(st)} · {fmt_int(len(part))} · {fmt_money(float(part['_sale'].sum()))}</span>"
+        )
+    other = o[~o["_status"].isin(OPEN_STATUS_ORDER)]
+    if not other.empty:
+        for st, part in other.groupby("_status"):
+            status_bits.append(
+                f"<span class='chip'>{html_escape(str(st))} · {fmt_int(len(part))} · {fmt_money(float(part['_sale'].sum()))}</span>"
+            )
+
+    blocks = []
+    ordered_statuses = list(OPEN_STATUS_ORDER) + [
+        s for s in o["_status"].unique() if s not in OPEN_STATUS_ORDER
+    ]
+    for st in ordered_statuses:
+        part = o[o["_status"] == st].sort_values(
+            by=["_q", "_sale"], ascending=[True, False], na_position="last"
+        )
+        if part.empty:
+            continue
+        rows = []
+        for _, r in part.iterrows():
+            q = r["_q"].isoformat() if isinstance(r["_q"], date) else "—"
+            age = f"{int(r['_age'])} дн." if r["_age"] is not None else "—"
+            rows.append(
+                "<tr>"
+                f"<td class='mono'>{html_escape(order_key(r['_invoice']))}</td>"
+                f"<td class='mono'>{html_escape(str(r['_pn'] or '—'))}</td>"
+                f"<td>{html_escape(str(r['_desc'] or '')[:60])}</td>"
+                f"<td>{html_escape(str(r['_supplier'] or '—'))}</td>"
+                f"<td>{html_escape(str(r['_lead'] or '—'))}</td>"
+                f"<td>{q}</td>"
+                f"<td>{age}</td>"
+                f"<td class='num'>{fmt_money(float(r['_sale']))}</td>"
+                "</tr>"
+            )
+        blocks.append(
+            f"""
+<details class="block" open>
+  <summary>
+    <span class="block-t">{html_escape(str(st))}</span>
+    <span class="block-m">{fmt_int(int(part['_invoice'].nunique()))} зак. ·
+      {fmt_int(len(part))} поз. · {fmt_money(float(part['_sale'].sum()))}</span>
+  </summary>
+  <table class="data compact">
+    <thead><tr>
+      <th>Счёт</th><th>P/N</th><th>Описание</th><th>Поставщик</th>
+      <th>Lead</th><th>Q</th><th>В работе</th><th class="num">Sale</th>
+    </tr></thead>
+    <tbody>{''.join(rows)}</tbody>
+  </table>
+</details>"""
+        )
+    return f"""
+<div class="alert soft">
+  <div><strong>{fmt_int(int(o['_invoice'].nunique()))}</strong> заказов ·
+       <strong>{fmt_int(len(o))}</strong> поз. ·
+       pipeline <strong>{fmt_money(total_sale)}</strong></div>
+  <div class="chips">{''.join(status_bits)}</div>
+</div>
+{''.join(blocks)}"""
+
+
+def render_html(b: pd.DataFrame, as_of: date, source_name: str) -> str:
+    year = as_of.year
+    ytd = b[report_mask(b, date(year, 1, 1), as_of)].copy()
+    k = kpi_block(ytd)
+
+    logo_svg = """<svg class="brand-logo" role="img" aria-label="FastAir" xmlns="http://www.w3.org/2000/svg" width="150" height="23" viewBox="0 0 150 23" fill="none"> <path d="M134.16 22.6273V0H138.738V4.51685L143.241 0H149.999V4.51685H138.738V22.6273H134.16Z" fill="white"></path> <path d="M124.688 22.7342L124.688 9.15609L129.204 4.52539L129.204 22.7342H124.688Z" fill="white"></path> <path d="M129.203 4.58389L129.203 0L124.619 -2.00368e-07L124.619 1.32861L124.619 4.58389L129.203 4.58389Z" fill="#FE621D"></path> <path d="M49.4531 13.7454V5.81537L55.1628 0H72.1235V4.53724H53.9904V13.6184L58.5097 9.07448L66.6878 9.07448L72.1235 13.7454V16.8117L66.3177 22.6704L49.4531 22.6704V18.1332L67.5863 18.1332V13.5959L54.7927 13.5959L49.4531 13.7454Z" fill="white"></path> <path d="M0 22.6674L7.01839e-06 5.89362L5.78838 0H22.5652V4.51618H4.51619V13.5328L9.03438 9.03236H16.4395V13.5328H4.51619L4.51618 22.6674H0Z" fill="white"></path> <path d="M83.6417 4.51618H74.6094V0H83.6417V4.51618L88.1422 4.17781e-06L97.1745 0V4.51618H88.1422V22.6592H83.6417V4.51618Z" fill="white"></path> <path d="M111.006 22.6273H104.007L98.2188 16.7337L98.2188 5.89362L104.007 0H120.004L115.426 4.52546H120.004V22.6273H115.426V18.1545L111.006 22.6273ZM102.797 14.7743V18.1545H115.426V14.7743V7.89737V4.52546H102.797V7.89737V14.7743Z" fill="white"></path> <path d="M36.7206 22.6273H29.722L23.9336 16.7337L23.9336 5.89362L29.722 0H35.7208L41.1409 4.52546H45.7189V22.6273H41.1409V18.1545L36.7206 22.6273ZM28.5117 14.7743V18.1545H41.1409V14.7743V7.89737V4.52546H28.5117V7.89737V14.7743Z" fill="white"></path> </svg>"""
+
+    return f"""<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>FastAir — Белавиа · год и открытые вопросы</title>
+<style>
+@font-face {{
+  font-family:'Steppe';
+  src:url('https://static.tildacdn.com/tild6439-3762-4236-b234-356238663331/AnyConvcom__Steppe-R.woff') format('woff');
+  font-weight:400; font-style:normal;
+}}
+@font-face {{
+  font-family:'Steppe';
+  src:url('https://static.tildacdn.com/tild6439-3762-4236-b234-356238663331/AnyConvcom__Steppe-R.woff') format('woff');
+  font-weight:500 800; font-style:normal;
+}}
+:root {{
+  --brand:#022f40; --brand-deep:#011f2b; --accent:#fe621d;
+  --ink:#202020; --muted:#4c4c4c; --line:#c4c4c4;
+  --soft:#e7ecef; --soft-2:#f4f6f7; --warn:#b42318;
+}}
+* {{ box-sizing:border-box; }}
+body {{
+  margin:0; font-family:'Steppe', Arial, Helvetica, sans-serif; font-weight:500; font-size:15px;
+  background:linear-gradient(180deg, var(--soft) 0%, #f7f9fa 40%, #fff 100%); color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}}
+.wrap {{ max-width:1120px; margin:0 auto; padding:28px 20px 72px; }}
+.hero {{
+  background:linear-gradient(135deg, var(--brand-deep) 0%, var(--brand) 55%, #03485c 100%);
+  padding:26px 26px 22px; margin-bottom:18px; position:relative; overflow:hidden;
+}}
+.hero::after {{
+  content:""; position:absolute; right:-40px; top:-40px; width:220px; height:220px;
+  background:radial-gradient(circle, rgba(254,98,29,.35) 0%, transparent 70%); pointer-events:none;
+}}
+.brand-row {{ display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:18px; position:relative; z-index:1; }}
+.brand-logo {{ height:22px; width:auto; display:block; }}
+.eyebrow {{
+  display:inline-block; border:1px solid rgba(255,255,255,.35); color:#d5fbff;
+  padding:6px 10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-size:11px;
+  position:relative; z-index:1;
+}}
+h1 {{ color:#fff; font-size:28px; margin:0 0 8px; font-weight:700; position:relative; z-index:1; }}
+.sub {{ color:#d5fbff; margin:0; font-size:14px; position:relative; z-index:1; }}
+.accent-bar {{ height:3px; width:72px; background:var(--accent); margin:14px 0 0; position:relative; z-index:1; }}
+.rules {{
+  background:#fff; border:1px solid var(--line); border-left:3px solid var(--accent);
+  padding:14px 16px; margin-bottom:18px; font-size:13px; color:var(--brand); line-height:1.5;
+}}
+.section {{ background:#fff; border:1px solid var(--line); margin:0 0 16px; }}
+.section-h {{
+  padding:14px 16px; background:var(--soft-2); border-bottom:1px solid var(--line);
+  display:flex; flex-wrap:wrap; gap:8px 16px; align-items:baseline;
+}}
+.section-t {{ font-size:17px; font-weight:700; color:var(--brand); }}
+.section-m {{ font-size:13px; color:var(--muted); }}
+.section-b {{ padding:16px; }}
+.kpi-grid {{
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin-bottom:16px;
+}}
+@media (max-width:900px) {{ .kpi-grid {{ grid-template-columns:repeat(2,minmax(0,1fr)); }} }}
+.kpi {{ background:var(--soft-2); border:1px solid var(--line); padding:12px 14px; }}
+.kpi-l {{ font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:700; }}
+.kpi-v {{ font-size:22px; font-weight:700; color:var(--brand); margin-top:6px; }}
+.kpi-s {{ font-size:13px; color:var(--muted); margin-left:8px; font-weight:600; }}
+.split-grid {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-bottom:16px; }}
+@media (max-width:700px) {{ .split-grid {{ grid-template-columns:1fr; }} }}
+.split-card {{ border:1px solid var(--line); padding:14px 16px; background:#fff; }}
+.split-t {{ font-weight:700; color:var(--brand); }}
+.split-m {{ color:var(--muted); font-size:13px; margin:4px 0 8px; }}
+.split-v {{ font-size:22px; font-weight:700; color:var(--brand); }}
+.split-s {{ color:var(--muted); font-size:13px; margin-top:4px; }}
+h3 {{ margin:18px 0 10px; font-size:15px; color:var(--brand); font-weight:700; }}
+table.data {{ width:100%; border-collapse:collapse; font-size:13px; }}
+table.data th, table.data td {{ border-bottom:1px solid var(--line); padding:8px 8px; text-align:left; vertical-align:top; }}
+table.data th {{ color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.06em; font-weight:700; }}
+table.data .num {{ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }}
+table.compact td {{ font-size:12.5px; }}
+.mono {{ font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:12px; }}
+.warn {{ color:var(--warn); font-weight:700; }}
+.alert {{
+  background:#fff4f2; border:1px solid #f0c2b8; padding:12px 14px; margin-bottom:12px; line-height:1.45;
+}}
+.alert.soft {{ background:var(--soft-2); border-color:var(--line); }}
+.chips {{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }}
+.chip {{
+  display:inline-block; background:#fff; border:1px solid var(--line);
+  padding:4px 8px; font-size:12px; font-weight:600; color:var(--brand);
+}}
+details.block {{ border:1px solid var(--line); margin:0 0 10px; }}
+details.block > summary {{
+  cursor:pointer; list-style:none; padding:10px 12px; background:#f8f1e8;
+  display:flex; flex-wrap:wrap; gap:8px 14px; align-items:baseline;
+}}
+details.block > summary::-webkit-details-marker {{ display:none; }}
+.block-t {{ font-weight:700; color:#5a3a18; }}
+.block-m {{ color:var(--muted); font-size:13px; }}
+details.block .data {{ margin:0; }}
+details.block .data th, details.block .data td {{ padding-left:12px; padding-right:12px; }}
+.empty {{ color:var(--muted); }}
+.foot {{ margin-top:18px; font-size:12px; color:var(--muted); }}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="brand-row">{logo_svg}<span class="eyebrow">Client report</span></div>
+    <h1>Белавиа</h1>
+    <p class="sub">Итоги {year} и открытые вопросы · срез {html_escape(source_name)} · as of {as_of.isoformat()}</p>
+    <div class="accent-bar"></div>
+  </header>
+
+  <div class="rules">
+    <strong>Год:</strong> выполненные поставки по факту W; без CANCEL / REFUND / SCRAP / LOST;
+    без типа «Гарантийная поставка». WARRANTY на обычной продаже входит в итог.<br/>
+    <strong>Дебиторка:</strong> есть W и остаток к оплате клиентом &gt; 0.<br/>
+    <strong>В работе:</strong> нет даты W (ещё не отгружено клиенту по факту поставки).
+  </div>
+
+  <section class="section">
+    <div class="section-h">
+      <div class="section-t">1. Итоги {year}</div>
+      <div class="section-m">YTD 01.01 → {as_of.strftime('%d.%m.%Y')}</div>
+    </div>
+    <div class="section-b">
+      {render_kpi_cards(k)}
+      {render_bucket_split(ytd)}
+      <h3>По месяцам</h3>
+      {render_month_table(ytd, year)}
+      <h3>Топ поставщиков</h3>
+      {render_suppliers(ytd)}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-h">
+      <div class="section-t">2. Дебиторка</div>
+      <div class="section-m">отгружено, остаток к оплате клиентом</div>
+    </div>
+    <div class="section-b">
+      {render_debtor(b, as_of)}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-h">
+      <div class="section-t">3. Заказы в работе</div>
+      <div class="section-m">без даты фактической поставки W</div>
+    </div>
+    <div class="section-b">
+      {render_open(b, as_of)}
+    </div>
+  </section>
+
+  <p class="foot">Источник: {html_escape(source_name)}. Правило сроков: среднее W−Q только по STK.</p>
+</div>
+</body>
+</html>
+"""
+
+
+def generate(taz: Path, out: Path) -> dict:
+    as_of = infer_taz_end(taz)
+    raw = load_taz(taz)
+    b = filter_belavia(prepare(raw))
+    html = render_html(b, as_of, taz.name)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(html, encoding="utf-8")
+
+    year = as_of.year
+    ytd = b[report_mask(b, date(year, 1, 1), as_of)]
+    k = kpi_block(ytd)
+    ex = b["_status"].map(excluded_status)
+    debtor_n = int((b["_w"].notna() & ~ex & (b["_bal"] > 0.5)).sum())
+    open_n = int((b["_w"].isna() & ~ex).sum())
+    print(
+        f"as_of={as_of} belavia_rows={len(b)} "
+        f"ytd_orders={k['orders']} ytd_rev={as_money(k['revenue'])} "
+        f"debtor_lines={debtor_n} open_lines={open_n}"
+    )
+    print(f"wrote {out}")
+    return k
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--taz",
+        type=Path,
+        default=Path("/tmp/taz_history/ТАЗ 11.12.2026.xlsx"),
+    )
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=Path("output/belavia_year_open_1112.html"),
+    )
+    args = parser.parse_args()
+    generate(args.taz, args.out)
+
+
+if __name__ == "__main__":
+    main()
