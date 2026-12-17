@@ -167,6 +167,10 @@ def order_key(invoice: str) -> str:
     return text or "—"
 
 
+def money_usd(v: float) -> str:
+    return f"${fmt_money(v)}"
+
+
 def render_kpi_cards(k: dict) -> str:
     mp = f"{k['margin_pct']:.1f}%" if k["margin_pct"] is not None else "—"
     lead = (
@@ -182,8 +186,8 @@ def render_kpi_cards(k: dict) -> str:
     return f"""
 <div class="kpi-grid">
   <div class="kpi"><div class="kpi-l">Заказы</div><div class="kpi-v">{fmt_int(k['orders'])}</div></div>
-  <div class="kpi"><div class="kpi-l">Выручка</div><div class="kpi-v">{fmt_money(k['revenue'])}</div></div>
-  <div class="kpi"><div class="kpi-l">Маржа</div><div class="kpi-v">{fmt_money(k['margin'])}<span class="kpi-s">{mp}</span></div></div>
+  <div class="kpi"><div class="kpi-l">Выручка</div><div class="kpi-v">{money_usd(k['revenue'])}</div></div>
+  <div class="kpi"><div class="kpi-l">Маржа</div><div class="kpi-v">{money_usd(k['margin'])}<span class="kpi-s">{mp}</span></div></div>
   <div class="kpi"><div class="kpi-l">Срок поставки</div><div class="kpi-v">{lead}</div></div>
   <div class="kpi"><div class="kpi-l">Срок оплаты</div><div class="kpi-v">{pay}</div></div>
 </div>"""
@@ -206,18 +210,22 @@ def render_month_table(ytd: pd.DataFrame, year: int, date_col: str) -> str:
             "<tr>"
             f"<td>{MONTHS_FULL[m]}</td>"
             f"<td class='num'>{fmt_int(k['orders'])}</td>"
-            f"<td class='num'>{fmt_money(k['revenue'])}</td>"
-            f"<td class='num'>{fmt_money(k['margin'])}</td>"
+            f"<td class='num'>{money_usd(k['revenue'])}</td>"
+            f"<td class='num'>{money_usd(k['margin'])}</td>"
             f"<td class='num'>{mp}</td>"
             "</tr>"
         )
     body = "\n".join(rows) if rows else "<tr><td colspan='5'>Нет данных</td></tr>"
-    axis = "Q · взятие в работу" if date_col == "_q" else "W · отгрузка"
+    axis = (
+        "по дате взятия в работу"
+        if date_col == "_q"
+        else "по дате отгрузки"
+    )
     return f"""
 <table class="data">
   <thead><tr>
     <th>Месяц {year} ({axis})</th><th class="num">Заказы</th>
-    <th class="num">Выручка</th><th class="num">Маржа</th><th class="num">%</th>
+    <th class="num">Выручка, $</th><th class="num">Маржа, $</th><th class="num">%</th>
   </tr></thead>
   <tbody>{body}</tbody>
 </table>"""
@@ -237,8 +245,8 @@ def render_bucket_split(ytd: pd.DataFrame) -> str:
             f"""<div class="split-card">
   <div class="split-t">{html_escape(title)}</div>
   <div class="split-m">{fmt_int(k['orders'])} зак.</div>
-  <div class="split-v">{fmt_money(k['revenue'])}</div>
-  <div class="split-s">маржа {fmt_money(k['margin'])} · {mp}</div>
+  <div class="split-v">{money_usd(k['revenue'])}</div>
+  <div class="split-s">маржа {money_usd(k['margin'])} · {mp}</div>
 </div>"""
         )
     other = ytd[~ytd["_bucket"].isin([CAT_ROTABLE, CAT_EXPENDABLE])]
@@ -249,8 +257,8 @@ def render_bucket_split(ytd: pd.DataFrame) -> str:
             f"""<div class="split-card">
   <div class="split-t">Прочее</div>
   <div class="split-m">{fmt_int(k['orders'])} зак.</div>
-  <div class="split-v">{fmt_money(k['revenue'])}</div>
-  <div class="split-s">маржа {fmt_money(k['margin'])} · {mp}</div>
+  <div class="split-v">{money_usd(k['revenue'])}</div>
+  <div class="split-s">маржа {money_usd(k['margin'])} · {mp}</div>
 </div>"""
         )
     return '<div class="split-grid">' + "".join(parts) + "</div>"
@@ -263,10 +271,14 @@ def render_debtor(df: pd.DataFrame, as_of: date) -> str:
     if d.empty:
         return "<p class='empty'>Открытой дебиторки нет</p>"
     total_bal = float(d["_bal"].sum())
+    d["_since_ship"] = d["_w"].map(
+        lambda w: (as_of - w).days if isinstance(w, date) else None
+    )
     d = d.sort_values(["_bal", "_w"], ascending=[False, True])
     rows = []
     for _, r in d.iterrows():
         w = r["_w"].isoformat() if isinstance(r["_w"], date) else "—"
+        since = f"{int(r['_since_ship'])} дн." if r["_since_ship"] is not None else "—"
         pay = html_escape(r["_paytype"]) if r["_paytype"] else "—"
         rows.append(
             "<tr>"
@@ -274,20 +286,22 @@ def render_debtor(df: pd.DataFrame, as_of: date) -> str:
             f"<td class='mono'>{html_escape(str(r['_pn'] or '—'))}</td>"
             f"<td>{html_escape(str(r['_desc'] or '')[:60])}</td>"
             f"<td>{w}</td>"
-            f"<td class='num warn'>{fmt_money(float(r['_bal']))}</td>"
-            f"<td class='num'>{fmt_money(float(r['_sale']))}</td>"
+            f"<td>{since}</td>"
+            f"<td class='num warn'>{money_usd(float(r['_bal']))}</td>"
+            f"<td class='num'>{money_usd(float(r['_sale']))}</td>"
             f"<td>{pay}</td>"
             "</tr>"
         )
     return f"""
 <div class="alert">
   <div><strong>{fmt_int(int(d['_invoice'].nunique()))}</strong> заказов ·
-       остаток <strong class="warn">{fmt_money(total_bal)}</strong></div>
+       остаток <strong class="warn">{money_usd(total_bal)}</strong></div>
 </div>
 <table class="data compact">
   <thead><tr>
-    <th>Счёт</th><th>P/N</th><th>Описание</th><th>W</th>
-    <th class="num">Остаток</th><th class="num">Sale</th><th>Тип оплаты</th>
+    <th>Счёт</th><th>P/N</th><th>Описание</th><th>Дата отгрузки</th>
+    <th>Срок с даты отгрузки</th>
+    <th class="num">Остаток</th><th class="num">Сумма</th><th>Тип оплаты</th>
   </tr></thead>
   <tbody>{''.join(rows)}</tbody>
 </table>"""
@@ -328,7 +342,7 @@ def render_open(df: pd.DataFrame, as_of: date) -> str:
                 f"<td>{html_escape(str(r['_desc'] or '')[:60])}</td>"
                 f"<td>{q}</td>"
                 f"<td>{age}</td>"
-                f"<td class='num'>{fmt_money(float(r['_sale']))}</td>"
+                f"<td class='num'>{money_usd(float(r['_sale']))}</td>"
                 "</tr>"
             )
         blocks.append(
@@ -337,12 +351,12 @@ def render_open(df: pd.DataFrame, as_of: date) -> str:
   <summary>
     <span class="block-t">{html_escape(title)}</span>
     <span class="block-m">{fmt_int(int(part['_invoice'].nunique()))} зак. ·
-      {fmt_money(float(part['_sale'].sum()))}</span>
+      {money_usd(float(part['_sale'].sum()))}</span>
   </summary>
   <table class="data compact">
     <thead><tr>
       <th>Счёт</th><th>P/N</th><th>Описание</th>
-      <th>Q</th><th>В работе</th><th class="num">Sale</th>
+      <th>Дата взятия в работу</th><th>Срок в работе</th><th class="num">Сумма</th>
     </tr></thead>
     <tbody>{''.join(rows)}</tbody>
   </table>
@@ -351,7 +365,7 @@ def render_open(df: pd.DataFrame, as_of: date) -> str:
     return f"""
 <div class="alert soft">
   <div><strong>{fmt_int(int(o['_invoice'].nunique()))}</strong> заказов ·
-       pipeline <strong>{fmt_money(total_sale)}</strong></div>
+       сумма <strong>{money_usd(total_sale)}</strong></div>
 </div>
 {''.join(blocks)}"""
 
@@ -507,24 +521,24 @@ details.block .data th, details.block .data td {{ padding-left:12px; padding-rig
   <header class="hero">
     <div class="brand-row">{logo_svg}<span class="eyebrow">Client report</span></div>
     <h1>Белавиа</h1>
-    <p class="sub">Итоги {year} и открытые вопросы · срез {html_escape(source_name)} · as of {as_of.isoformat()}</p>
+    <p class="sub">Итоги {year} и открытые вопросы · срез {html_escape(source_name)} · на {as_of.strftime('%d.%m.%Y')}</p>
     <div class="accent-bar"></div>
   </header>
 
   <div class="rules">
-    <strong>Продажи (YTD):</strong> дата взятия в работу <strong>Q</strong>.
-    Без CANCEL / REFUND / SCRAP / LOST и без типа «Гарантийная поставка».<br/>
-    <strong>Отгрузки (YTD):</strong> факт поставки <strong>W</strong> (как в еженедельных отчётах).<br/>
-    <strong>Срок поставки:</strong> среднее W−Q, только STK (без lead time).
-    <strong>Срок оплаты:</strong> среднее (дата оплаты клиентом − W), только уже оплаченные после отгрузки (≥&nbsp;0 дн.).<br/>
-    <strong>Дебиторка:</strong> есть W и остаток к оплате клиентом &gt; 0.
-    <strong>В работе:</strong> нет даты W; блоки ROTABLE / EXPENDABLE.
+    <strong>Продажи (с начала года):</strong> по дате взятия в работу.
+    Без статусов CANCEL / REFUND / SCRAP / LOST и без типа поставки «Гарантийная поставка».<br/>
+    <strong>Отгрузки (с начала года):</strong> по фактической дате поставки (как в еженедельных отчётах).<br/>
+    <strong>Срок поставки:</strong> среднее число дней от взятия в работу до отгрузки, только складские заказы (STK, без lead time).
+    <strong>Срок оплаты:</strong> среднее число дней от отгрузки до оплаты клиентом; только уже оплаченные после отгрузки (≥&nbsp;0 дн.).<br/>
+    <strong>Дебиторка:</strong> есть дата отгрузки и остаток к оплате клиентом &gt; 0.
+    <strong>В работе:</strong> нет даты отгрузки; блоки ROTABLE / EXPENDABLE.
   </div>
 
   {render_ytd_section(
       num=1,
-      title=f"YTD продажи · {year}",
-      meta=f"по Q · 01.01 → {as_of.strftime('%d.%m.%Y')} · {fmt_int(k_sales['orders'])} зак. / {fmt_money(k_sales['revenue'])}",
+      title=f"Продажи с начала {year}",
+      meta=f"по дате взятия в работу · 01.01 → {as_of.strftime('%d.%m.%Y')} · {fmt_int(k_sales['orders'])} зак. / {money_usd(k_sales['revenue'])}",
       ytd=sales,
       year=year,
       date_col="_q",
@@ -533,8 +547,8 @@ details.block .data th, details.block .data td {{ padding-left:12px; padding-rig
 
   {render_ytd_section(
       num=2,
-      title=f"YTD отгрузки · {year}",
-      meta=f"по W · 01.01 → {as_of.strftime('%d.%m.%Y')} · оплата {fmt_days(k_ships['pay_avg']) + ' дн.' if k_ships['pay_avg'] is not None else '—'}",
+      title=f"Отгрузки с начала {year}",
+      meta=f"по дате отгрузки · 01.01 → {as_of.strftime('%d.%m.%Y')} · срок оплаты {fmt_days(k_ships['pay_avg']) + ' дн.' if k_ships['pay_avg'] is not None else '—'}",
       ytd=ships,
       year=year,
       date_col="_w",
@@ -544,7 +558,7 @@ details.block .data th, details.block .data td {{ padding-left:12px; padding-rig
   <details class="section" open>
     <summary class="section-h">
       <span class="section-t">3. Дебиторка</span>
-      <span class="section-m">отгружено, остаток к оплате клиентом</span>
+      <span class="section-m">отгружено, остаток к оплате клиентом, $</span>
     </summary>
     <div class="section-b">
       {render_debtor(b, as_of)}
@@ -554,14 +568,14 @@ details.block .data th, details.block .data td {{ padding-left:12px; padding-rig
   <details class="section" open>
     <summary class="section-h">
       <span class="section-t">4. Заказы в работе</span>
-      <span class="section-m">без W · ROTABLE / EXPENDABLE</span>
+      <span class="section-m">без даты отгрузки · ROTABLE / EXPENDABLE · $</span>
     </summary>
     <div class="section-b">
       {render_open(b, as_of)}
     </div>
   </details>
 
-  <p class="foot">Источник: {html_escape(source_name)}. Еженедельные отчёты выполненных заказов по-прежнему считаются только по W.</p>
+  <p class="foot">Источник: {html_escape(source_name)}. Еженедельные отчёты выполненных заказов по-прежнему считаются только по дате отгрузки.</p>
 </div>
 </body>
 </html>
