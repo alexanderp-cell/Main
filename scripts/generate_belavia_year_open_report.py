@@ -170,19 +170,18 @@ def order_key(invoice: str) -> str:
 def render_kpi_cards(k: dict) -> str:
     mp = f"{k['margin_pct']:.1f}%" if k["margin_pct"] is not None else "—"
     lead = (
-        f"{fmt_days(k['lead_avg'])} дн. · {fmt_int(k['lead_n'])} стр."
+        f"{fmt_days(k['lead_avg'])} дн."
         if k["lead_avg"] is not None
         else "—"
     )
     pay = (
-        f"{fmt_days(k['pay_avg'])} дн. · {fmt_int(k['pay_n'])} стр."
+        f"{fmt_days(k['pay_avg'])} дн."
         if k.get("pay_avg") is not None
         else "—"
     )
     return f"""
-<div class="kpi-grid six">
+<div class="kpi-grid">
   <div class="kpi"><div class="kpi-l">Заказы</div><div class="kpi-v">{fmt_int(k['orders'])}</div></div>
-  <div class="kpi"><div class="kpi-l">Строки</div><div class="kpi-v">{fmt_int(k['lines'])}</div></div>
   <div class="kpi"><div class="kpi-l">Выручка</div><div class="kpi-v">{fmt_money(k['revenue'])}</div></div>
   <div class="kpi"><div class="kpi-l">Маржа</div><div class="kpi-v">{fmt_money(k['margin'])}<span class="kpi-s">{mp}</span></div></div>
   <div class="kpi"><div class="kpi-l">Срок поставки</div><div class="kpi-v">{lead}</div></div>
@@ -207,18 +206,17 @@ def render_month_table(ytd: pd.DataFrame, year: int, date_col: str) -> str:
             "<tr>"
             f"<td>{MONTHS_FULL[m]}</td>"
             f"<td class='num'>{fmt_int(k['orders'])}</td>"
-            f"<td class='num'>{fmt_int(k['lines'])}</td>"
             f"<td class='num'>{fmt_money(k['revenue'])}</td>"
             f"<td class='num'>{fmt_money(k['margin'])}</td>"
             f"<td class='num'>{mp}</td>"
             "</tr>"
         )
-    body = "\n".join(rows) if rows else "<tr><td colspan='6'>Нет данных</td></tr>"
+    body = "\n".join(rows) if rows else "<tr><td colspan='5'>Нет данных</td></tr>"
     axis = "Q · взятие в работу" if date_col == "_q" else "W · отгрузка"
     return f"""
 <table class="data">
   <thead><tr>
-    <th>Месяц {year} ({axis})</th><th class="num">Заказы</th><th class="num">Строки</th>
+    <th>Месяц {year} ({axis})</th><th class="num">Заказы</th>
     <th class="num">Выручка</th><th class="num">Маржа</th><th class="num">%</th>
   </tr></thead>
   <tbody>{body}</tbody>
@@ -238,7 +236,7 @@ def render_bucket_split(ytd: pd.DataFrame) -> str:
         parts.append(
             f"""<div class="split-card">
   <div class="split-t">{html_escape(title)}</div>
-  <div class="split-m">{fmt_int(k['orders'])} зак. · {fmt_int(k['lines'])} стр.</div>
+  <div class="split-m">{fmt_int(k['orders'])} зак.</div>
   <div class="split-v">{fmt_money(k['revenue'])}</div>
   <div class="split-s">маржа {fmt_money(k['margin'])} · {mp}</div>
 </div>"""
@@ -250,7 +248,7 @@ def render_bucket_split(ytd: pd.DataFrame) -> str:
         parts.append(
             f"""<div class="split-card">
   <div class="split-t">Прочее</div>
-  <div class="split-m">{fmt_int(k['orders'])} зак. · {fmt_int(k['lines'])} стр.</div>
+  <div class="split-m">{fmt_int(k['orders'])} зак.</div>
   <div class="split-v">{fmt_money(k['revenue'])}</div>
   <div class="split-s">маржа {fmt_money(k['margin'])} · {mp}</div>
 </div>"""
@@ -284,7 +282,6 @@ def render_debtor(df: pd.DataFrame, as_of: date) -> str:
     return f"""
 <div class="alert">
   <div><strong>{fmt_int(int(d['_invoice'].nunique()))}</strong> заказов ·
-       <strong>{fmt_int(len(d))}</strong> строк ·
        остаток <strong class="warn">{fmt_money(total_bal)}</strong></div>
 </div>
 <table class="data compact">
@@ -340,7 +337,7 @@ def render_open(df: pd.DataFrame, as_of: date) -> str:
   <summary>
     <span class="block-t">{html_escape(title)}</span>
     <span class="block-m">{fmt_int(int(part['_invoice'].nunique()))} зак. ·
-      {fmt_int(len(part))} стр. · {fmt_money(float(part['_sale'].sum()))}</span>
+      {fmt_money(float(part['_sale'].sum()))}</span>
   </summary>
   <table class="data compact">
     <thead><tr>
@@ -354,7 +351,6 @@ def render_open(df: pd.DataFrame, as_of: date) -> str:
     return f"""
 <div class="alert soft">
   <div><strong>{fmt_int(int(o['_invoice'].nunique()))}</strong> заказов ·
-       <strong>{fmt_int(len(o))}</strong> строк ·
        pipeline <strong>{fmt_money(total_sale)}</strong></div>
 </div>
 {''.join(blocks)}"""
@@ -458,14 +454,11 @@ details.section > summary.section-h::-webkit-details-marker {{ display:none; }}
 .section-t {{ font-size:17px; font-weight:700; color:var(--brand); }}
 .section-m {{ font-size:13px; color:var(--muted); }}
 .section-b {{ padding:16px; }}
-.kpi-grid.six, .kpi-grid {{
-  display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; margin-bottom:16px;
+.kpi-grid {{
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin-bottom:16px;
 }}
-@media (max-width:1100px) {{
-  .kpi-grid, .kpi-grid.six {{ grid-template-columns:repeat(3,minmax(0,1fr)); }}
-}}
-@media (max-width:700px) {{
-  .kpi-grid, .kpi-grid.six {{ grid-template-columns:repeat(2,minmax(0,1fr)); }}
+@media (max-width:900px) {{
+  .kpi-grid {{ grid-template-columns:repeat(2,minmax(0,1fr)); }}
 }}
 .kpi {{ background:var(--soft-2); border:1px solid var(--line); padding:12px 14px; }}
 .kpi-l {{ font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:700; }}

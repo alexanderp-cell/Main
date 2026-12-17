@@ -59,14 +59,11 @@ details.section > summary.section-h::-webkit-details-marker { display:none; }
 .section-t { font-size:17px; font-weight:700; color:var(--brand); }
 .section-m { font-size:13px; color:var(--muted); }
 .section-b { padding:16px; }
-.kpi-grid.six, .kpi-grid {
-  display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; margin-bottom:16px;
+.kpi-grid {
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin-bottom:16px;
 }
-@media (max-width:1100px) {
-  .kpi-grid, .kpi-grid.six { grid-template-columns:repeat(3,minmax(0,1fr)); }
-}
-@media (max-width:700px) {
-  .kpi-grid, .kpi-grid.six { grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media (max-width:900px) {
+  .kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 .kpi { background:var(--soft-2); border:1px solid var(--line); padding:12px 14px; }
 .kpi-l { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:700; }
@@ -137,22 +134,21 @@ details.block .data th, details.block .data td { padding-left:12px; padding-righ
     </summary>
     <div class="section-b">
       
-<div class="kpi-grid six">
+<div class="kpi-grid">
   <div class="kpi"><div class="kpi-l">Заказы</div><div class="kpi-v">161</div></div>
-  <div class="kpi"><div class="kpi-l">Строки</div><div class="kpi-v">206</div></div>
   <div class="kpi"><div class="kpi-l">Выручка</div><div class="kpi-v">1 437 420</div></div>
   <div class="kpi"><div class="kpi-l">Маржа</div><div class="kpi-v">411 457<span class="kpi-s">28.6%</span></div></div>
-  <div class="kpi"><div class="kpi-l">Срок поставки</div><div class="kpi-v">53.8 дн. · 159 стр.</div></div>
-  <div class="kpi"><div class="kpi-l">Срок оплаты</div><div class="kpi-v">26.2 дн. · 147 стр.</div></div>
+  <div class="kpi"><div class="kpi-l">Срок поставки</div><div class="kpi-v">53.8 дн.</div></div>
+  <div class="kpi"><div class="kpi-l">Срок оплаты</div><div class="kpi-v">26.2 дн.</div></div>
 </div>
       <div class="split-grid"><div class="split-card">
   <div class="split-t">ROTABLE (+GSE/KIT)</div>
-  <div class="split-m">54 зак. · 59 стр.</div>
+  <div class="split-m">54 зак.</div>
   <div class="split-v">1 168 606</div>
   <div class="split-s">маржа 339 902 · 29.1%</div>
 </div><div class="split-card">
   <div class="split-t">EXPENDABLE (+consumable)</div>
-  <div class="split-m">108 зак. · 147 стр.</div>
+  <div class="split-m">108 зак.</div>
   <div class="split-v">268 814</div>
   <div class="split-s">маржа 71 555 · 26.6%</div>
 </div></div>
@@ -160,21 +156,21 @@ details.block .data th, details.block .data td { padding-left:12px; padding-righ
       
 <table class="data">
   <thead><tr>
-    <th>Месяц 2026 (Q · взятие в работу)</th><th class="num">Заказы</th><th class="num">Строки</th>
+    <th>Месяц 2026 (Q · взятие в работу)</th><th class="num">Заказы</th>
     <th class="num">Выручка</th><th class="num">Маржа</th><th class="num">%</th>
   </tr></thead>
-  <tbody><tr><td>Январь</td><td class='num'>6</td><td class='num'>7</td><td class='num'>131 256</td><td class='num'>33 600</td><td class='num'>25.6%</td></tr>
-<tr><td>Февраль</td><td class='num'>10</td><td class='num'>14</td><td class='num'>116 911</td><td class='num'>51 941</td><td class='num'>44.4%</td></tr>
-<tr><td>Март</td><td class='num'>10</td><td class='num'>10</td><td class='num'>79 920</td><td class='num'>21 970</td><td class='num'>27.5%</td></tr>
-<tr><td>Апрель</td><td class='num'>10</td><td class='num'>10</td><td class='num'>42 981</td><td class='num'>13 752</td><td class='num'>32.0%</td></tr>
-<tr><td>Май</td><td class='num'>17</td><td class='num'>17</td><td class='num'>256 712</td><td class='num'>59 127</td><td class='num'>23.0%</td></tr>
-<tr><td>Июнь</td><td class='num'>22</td><td class='num'>26</td><td class='num'>124 698</td><td class='num'>43 675</td><td class='num'>35.0%</td></tr>
-<tr><td>Июль</td><td class='num'>7</td><td class='num'>15</td><td class='num'>60 963</td><td class='num'>10 454</td><td class='num'>17.1%</td></tr>
-<tr><td>Август</td><td class='num'>21</td><td class='num'>37</td><td class='num'>359 840</td><td class='num'>88 695</td><td class='num'>24.6%</td></tr>
-<tr><td>Сентябрь</td><td class='num'>17</td><td class='num'>24</td><td class='num'>57 250</td><td class='num'>17 260</td><td class='num'>30.1%</td></tr>
-<tr><td>Октябрь</td><td class='num'>19</td><td class='num'>22</td><td class='num'>132 576</td><td class='num'>44 917</td><td class='num'>33.9%</td></tr>
-<tr><td>Ноябрь</td><td class='num'>18</td><td class='num'>20</td><td class='num'>67 432</td><td class='num'>22 688</td><td class='num'>33.6%</td></tr>
-<tr><td>Декабрь</td><td class='num'>4</td><td class='num'>4</td><td class='num'>6 880</td><td class='num'>3 377</td><td class='num'>49.1%</td></tr></tbody>
+  <tbody><tr><td>Январь</td><td class='num'>6</td><td class='num'>131 256</td><td class='num'>33 600</td><td class='num'>25.6%</td></tr>
+<tr><td>Февраль</td><td class='num'>10</td><td class='num'>116 911</td><td class='num'>51 941</td><td class='num'>44.4%</td></tr>
+<tr><td>Март</td><td class='num'>10</td><td class='num'>79 920</td><td class='num'>21 970</td><td class='num'>27.5%</td></tr>
+<tr><td>Апрель</td><td class='num'>10</td><td class='num'>42 981</td><td class='num'>13 752</td><td class='num'>32.0%</td></tr>
+<tr><td>Май</td><td class='num'>17</td><td class='num'>256 712</td><td class='num'>59 127</td><td class='num'>23.0%</td></tr>
+<tr><td>Июнь</td><td class='num'>22</td><td class='num'>124 698</td><td class='num'>43 675</td><td class='num'>35.0%</td></tr>
+<tr><td>Июль</td><td class='num'>7</td><td class='num'>60 963</td><td class='num'>10 454</td><td class='num'>17.1%</td></tr>
+<tr><td>Август</td><td class='num'>21</td><td class='num'>359 840</td><td class='num'>88 695</td><td class='num'>24.6%</td></tr>
+<tr><td>Сентябрь</td><td class='num'>17</td><td class='num'>57 250</td><td class='num'>17 260</td><td class='num'>30.1%</td></tr>
+<tr><td>Октябрь</td><td class='num'>19</td><td class='num'>132 576</td><td class='num'>44 917</td><td class='num'>33.9%</td></tr>
+<tr><td>Ноябрь</td><td class='num'>18</td><td class='num'>67 432</td><td class='num'>22 688</td><td class='num'>33.6%</td></tr>
+<tr><td>Декабрь</td><td class='num'>4</td><td class='num'>6 880</td><td class='num'>3 377</td><td class='num'>49.1%</td></tr></tbody>
 </table>
     </div>
   </details>
@@ -187,22 +183,21 @@ details.block .data th, details.block .data td { padding-left:12px; padding-righ
     </summary>
     <div class="section-b">
       
-<div class="kpi-grid six">
+<div class="kpi-grid">
   <div class="kpi"><div class="kpi-l">Заказы</div><div class="kpi-v">148</div></div>
-  <div class="kpi"><div class="kpi-l">Строки</div><div class="kpi-v">192</div></div>
   <div class="kpi"><div class="kpi-l">Выручка</div><div class="kpi-v">1 617 911</div></div>
   <div class="kpi"><div class="kpi-l">Маржа</div><div class="kpi-v">456 162<span class="kpi-s">28.2%</span></div></div>
-  <div class="kpi"><div class="kpi-l">Срок поставки</div><div class="kpi-v">64.2 дн. · 182 стр.</div></div>
-  <div class="kpi"><div class="kpi-l">Срок оплаты</div><div class="kpi-v">26.4 дн. · 168 стр.</div></div>
+  <div class="kpi"><div class="kpi-l">Срок поставки</div><div class="kpi-v">64.2 дн.</div></div>
+  <div class="kpi"><div class="kpi-l">Срок оплаты</div><div class="kpi-v">26.4 дн.</div></div>
 </div>
       <div class="split-grid"><div class="split-card">
   <div class="split-t">ROTABLE (+GSE/KIT)</div>
-  <div class="split-m">51 зак. · 55 стр.</div>
+  <div class="split-m">51 зак.</div>
   <div class="split-v">1 333 356</div>
   <div class="split-s">маржа 378 499 · 28.4%</div>
 </div><div class="split-card">
   <div class="split-t">EXPENDABLE (+consumable)</div>
-  <div class="split-m">98 зак. · 137 стр.</div>
+  <div class="split-m">98 зак.</div>
   <div class="split-v">284 555</div>
   <div class="split-s">маржа 77 663 · 27.3%</div>
 </div></div>
@@ -210,21 +205,21 @@ details.block .data th, details.block .data td { padding-left:12px; padding-righ
       
 <table class="data">
   <thead><tr>
-    <th>Месяц 2026 (W · отгрузка)</th><th class="num">Заказы</th><th class="num">Строки</th>
+    <th>Месяц 2026 (W · отгрузка)</th><th class="num">Заказы</th>
     <th class="num">Выручка</th><th class="num">Маржа</th><th class="num">%</th>
   </tr></thead>
-  <tbody><tr><td>Январь</td><td class='num'>1</td><td class='num'>1</td><td class='num'>109 700</td><td class='num'>31 523</td><td class='num'>28.7%</td></tr>
-<tr><td>Февраль</td><td class='num'>13</td><td class='num'>13</td><td class='num'>147 314</td><td class='num'>38 393</td><td class='num'>26.1%</td></tr>
-<tr><td>Март</td><td class='num'>6</td><td class='num'>7</td><td class='num'>111 190</td><td class='num'>29 750</td><td class='num'>26.8%</td></tr>
-<tr><td>Апрель</td><td class='num'>7</td><td class='num'>9</td><td class='num'>90 966</td><td class='num'>23 354</td><td class='num'>25.7%</td></tr>
-<tr><td>Май</td><td class='num'>24</td><td class='num'>28</td><td class='num'>232 995</td><td class='num'>78 158</td><td class='num'>33.5%</td></tr>
-<tr><td>Июнь</td><td class='num'>8</td><td class='num'>8</td><td class='num'>189 400</td><td class='num'>47 357</td><td class='num'>25.0%</td></tr>
-<tr><td>Июль</td><td class='num'>27</td><td class='num'>28</td><td class='num'>67 032</td><td class='num'>20 800</td><td class='num'>31.0%</td></tr>
-<tr><td>Август</td><td class='num'>11</td><td class='num'>17</td><td class='num'>28 075</td><td class='num'>12 189</td><td class='num'>43.4%</td></tr>
-<tr><td>Сентябрь</td><td class='num'>5</td><td class='num'>6</td><td class='num'>96 765</td><td class='num'>23 653</td><td class='num'>24.4%</td></tr>
-<tr><td>Октябрь</td><td class='num'>35</td><td class='num'>49</td><td class='num'>373 575</td><td class='num'>99 915</td><td class='num'>26.7%</td></tr>
-<tr><td>Ноябрь</td><td class='num'>15</td><td class='num'>21</td><td class='num'>140 970</td><td class='num'>41 980</td><td class='num'>29.8%</td></tr>
-<tr><td>Декабрь</td><td class='num'>5</td><td class='num'>5</td><td class='num'>29 930</td><td class='num'>9 090</td><td class='num'>30.4%</td></tr></tbody>
+  <tbody><tr><td>Январь</td><td class='num'>1</td><td class='num'>109 700</td><td class='num'>31 523</td><td class='num'>28.7%</td></tr>
+<tr><td>Февраль</td><td class='num'>13</td><td class='num'>147 314</td><td class='num'>38 393</td><td class='num'>26.1%</td></tr>
+<tr><td>Март</td><td class='num'>6</td><td class='num'>111 190</td><td class='num'>29 750</td><td class='num'>26.8%</td></tr>
+<tr><td>Апрель</td><td class='num'>7</td><td class='num'>90 966</td><td class='num'>23 354</td><td class='num'>25.7%</td></tr>
+<tr><td>Май</td><td class='num'>24</td><td class='num'>232 995</td><td class='num'>78 158</td><td class='num'>33.5%</td></tr>
+<tr><td>Июнь</td><td class='num'>8</td><td class='num'>189 400</td><td class='num'>47 357</td><td class='num'>25.0%</td></tr>
+<tr><td>Июль</td><td class='num'>27</td><td class='num'>67 032</td><td class='num'>20 800</td><td class='num'>31.0%</td></tr>
+<tr><td>Август</td><td class='num'>11</td><td class='num'>28 075</td><td class='num'>12 189</td><td class='num'>43.4%</td></tr>
+<tr><td>Сентябрь</td><td class='num'>5</td><td class='num'>96 765</td><td class='num'>23 653</td><td class='num'>24.4%</td></tr>
+<tr><td>Октябрь</td><td class='num'>35</td><td class='num'>373 575</td><td class='num'>99 915</td><td class='num'>26.7%</td></tr>
+<tr><td>Ноябрь</td><td class='num'>15</td><td class='num'>140 970</td><td class='num'>41 980</td><td class='num'>29.8%</td></tr>
+<tr><td>Декабрь</td><td class='num'>5</td><td class='num'>29 930</td><td class='num'>9 090</td><td class='num'>30.4%</td></tr></tbody>
 </table>
     </div>
   </details>
@@ -238,7 +233,6 @@ details.block .data th, details.block .data td { padding-left:12px; padding-righ
       
 <div class="alert">
   <div><strong>17</strong> заказов ·
-       <strong>17</strong> строк ·
        остаток <strong class="warn">186 730</strong></div>
 </div>
 <table class="data compact">
@@ -260,7 +254,6 @@ details.block .data th, details.block .data td { padding-left:12px; padding-righ
       
 <div class="alert soft">
   <div><strong>33</strong> заказов ·
-       <strong>38</strong> строк ·
        pipeline <strong>121 637</strong></div>
 </div>
 
@@ -268,7 +261,7 @@ details.block .data th, details.block .data td { padding-left:12px; padding-righ
   <summary>
     <span class="block-t">ROTABLE (+GSE/KIT)</span>
     <span class="block-m">9 зак. ·
-      10 стр. · 95 200</span>
+      95 200</span>
   </summary>
   <table class="data compact">
     <thead><tr>
@@ -283,7 +276,7 @@ TRANSDUCER UNIT</td><td>2026-11-02</td><td>39 дн.</td><td class='num'>3 000</t
   <summary>
     <span class="block-t">EXPENDABLE (+consumable)</span>
     <span class="block-m">24 зак. ·
-      28 стр. · 26 437</span>
+      26 437</span>
   </summary>
   <table class="data compact">
     <thead><tr>
