@@ -49,18 +49,19 @@ h1 { color:#fff; font-size:28px; margin:0 0 8px; font-weight:700; position:relat
   background:#fff; border:1px solid var(--line); border-left:3px solid var(--accent);
   padding:14px 16px; margin-bottom:18px; font-size:13px; color:var(--brand); line-height:1.5;
 }
-.section { background:#fff; border:1px solid var(--line); margin:0 0 16px; }
-.section-h {
-  padding:14px 16px; background:var(--soft-2); border-bottom:1px solid var(--line);
-  display:flex; flex-wrap:wrap; gap:8px 16px; align-items:baseline;
+details.section { background:#fff; border:1px solid var(--line); margin:0 0 16px; }
+details.section > summary.section-h {
+  padding:14px 16px; background:var(--soft-2); border-bottom:1px solid transparent;
+  display:flex; flex-wrap:wrap; gap:8px 16px; align-items:baseline; cursor:pointer; list-style:none;
 }
+details.section[open] > summary.section-h { border-bottom-color:var(--line); }
+details.section > summary.section-h::-webkit-details-marker { display:none; }
 .section-t { font-size:17px; font-weight:700; color:var(--brand); }
 .section-m { font-size:13px; color:var(--muted); }
 .section-b { padding:16px; }
-.kpi-grid {
-  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin-bottom:16px;
+.kpi-grid.six, .kpi-grid {
+  display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; margin-bottom:16px;
 }
-.kpi-grid.six { grid-template-columns:repeat(6,minmax(0,1fr)); }
 @media (max-width:1100px) {
   .kpi-grid, .kpi-grid.six { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
@@ -122,36 +123,36 @@ details.block .data th, details.block .data td { padding-left:12px; padding-righ
     <strong>Продажи (YTD):</strong> дата взятия в работу <strong>Q</strong>.
     Без CANCEL / REFUND / SCRAP / LOST и без типа «Гарантийная поставка».<br/>
     <strong>Отгрузки (YTD):</strong> факт поставки <strong>W</strong> (как в еженедельных отчётах).<br/>
-    <strong>Срок STK:</strong> среднее W−Q, только складские (без lead time).
-    <strong>Оплата:</strong> среднее (дата оплаты клиентом − W), только случаи оплаты после отгрузки (≥&nbsp;0 дн.).<br/>
+    <strong>Срок поставки:</strong> среднее W−Q, только STK (без lead time).
+    <strong>Срок оплаты:</strong> среднее (дата оплаты клиентом − W), только уже оплаченные после отгрузки (≥&nbsp;0 дн.).<br/>
     <strong>Дебиторка:</strong> есть W и остаток к оплате клиентом &gt; 0.
-    <strong>В работе:</strong> нет даты W.
+    <strong>В работе:</strong> нет даты W; блоки ROTABLE / EXPENDABLE.
   </div>
 
   
-  <section class="section">
-    <div class="section-h">
-      <div class="section-t">1. YTD продажи · 2026</div>
-      <div class="section-m">по Q · 01.01 → 11.12.2026 · 161 зак. / 1 437 420</div>
-    </div>
+  <details class="section" open>
+    <summary class="section-h">
+      <span class="section-t">1. YTD продажи · 2026</span>
+      <span class="section-m">по Q · 01.01 → 11.12.2026 · 161 зак. / 1 437 420</span>
+    </summary>
     <div class="section-b">
       
-<div class="kpi-grid">
+<div class="kpi-grid six">
   <div class="kpi"><div class="kpi-l">Заказы</div><div class="kpi-v">161</div></div>
-  <div class="kpi"><div class="kpi-l">Позиции</div><div class="kpi-v">206</div></div>
+  <div class="kpi"><div class="kpi-l">Строки</div><div class="kpi-v">206</div></div>
   <div class="kpi"><div class="kpi-l">Выручка</div><div class="kpi-v">1 437 420</div></div>
   <div class="kpi"><div class="kpi-l">Маржа</div><div class="kpi-v">411 457<span class="kpi-s">28.6%</span></div></div>
-  <div class="kpi"><div class="kpi-l">Срок STK</div><div class="kpi-v">53.8 дн. · 159 поз.</div></div>
-  
+  <div class="kpi"><div class="kpi-l">Срок поставки</div><div class="kpi-v">53.8 дн. · 159 стр.</div></div>
+  <div class="kpi"><div class="kpi-l">Срок оплаты</div><div class="kpi-v">26.2 дн. · 147 стр.</div></div>
 </div>
       <div class="split-grid"><div class="split-card">
   <div class="split-t">ROTABLE (+GSE/KIT)</div>
-  <div class="split-m">54 зак. · 59 поз.</div>
+  <div class="split-m">54 зак. · 59 стр.</div>
   <div class="split-v">1 168 606</div>
   <div class="split-s">маржа 339 902 · 29.1%</div>
 </div><div class="split-card">
   <div class="split-t">EXPENDABLE (+consumable)</div>
-  <div class="split-m">108 зак. · 147 поз.</div>
+  <div class="split-m">108 зак. · 147 стр.</div>
   <div class="split-v">268 814</div>
   <div class="split-s">маржа 71 555 · 26.6%</div>
 </div></div>
@@ -159,7 +160,7 @@ details.block .data th, details.block .data td { padding-left:12px; padding-righ
       
 <table class="data">
   <thead><tr>
-    <th>Месяц 2026 (Q · взятие в работу)</th><th class="num">Заказы</th><th class="num">Поз.</th>
+    <th>Месяц 2026 (Q · взятие в работу)</th><th class="num">Заказы</th><th class="num">Строки</th>
     <th class="num">Выручка</th><th class="num">Маржа</th><th class="num">%</th>
   </tr></thead>
   <tbody><tr><td>Январь</td><td class='num'>6</td><td class='num'>7</td><td class='num'>131 256</td><td class='num'>33 600</td><td class='num'>25.6%</td></tr>
@@ -175,42 +176,33 @@ details.block .data th, details.block .data td { padding-left:12px; padding-righ
 <tr><td>Ноябрь</td><td class='num'>18</td><td class='num'>20</td><td class='num'>67 432</td><td class='num'>22 688</td><td class='num'>33.6%</td></tr>
 <tr><td>Декабрь</td><td class='num'>4</td><td class='num'>4</td><td class='num'>6 880</td><td class='num'>3 377</td><td class='num'>49.1%</td></tr></tbody>
 </table>
-      <h3>Топ поставщиков</h3>
-      
-<table class="data">
-  <thead><tr>
-    <th>Поставщик</th><th class="num">Заказы</th><th class="num">Поз.</th>
-    <th class="num">Выручка</th><th class="num">Маржа</th><th class="num">%</th>
-  </tr></thead>
-  <tbody><tr><td>IBERIA</td><td class='num'>25</td><td class='num'>25</td><td class='num'>670 439</td><td class='num'>189 222</td><td class='num'>28.2%</td></tr><tr><td>JET TECHNIC</td><td class='num'>27</td><td class='num'>30</td><td class='num'>436 865</td><td class='num'>129 256</td><td class='num'>29.6%</td></tr><tr><td>LUFTHANSA</td><td class='num'>84</td><td class='num'>103</td><td class='num'>254 667</td><td class='num'>73 379</td><td class='num'>28.8%</td></tr><tr><td>BLUE OCEAN SOLUTIONS</td><td class='num'>31</td><td class='num'>43</td><td class='num'>53 349</td><td class='num'>15 420</td><td class='num'>28.9%</td></tr><tr><td>ФЭИ</td><td class='num'>4</td><td class='num'>4</td><td class='num'>17 400</td><td class='num'>3 137</td><td class='num'>18.0%</td></tr><tr><td>AERO 24/7</td><td class='num'>1</td><td class='num'>1</td><td class='num'>4 700</td><td class='num'>1 043</td><td class='num'>22.2%</td></tr></tbody>
-</table>
     </div>
-  </section>
+  </details>
 
   
-  <section class="section">
-    <div class="section-h">
-      <div class="section-t">2. YTD отгрузки · 2026</div>
-      <div class="section-m">по W · 01.01 → 11.12.2026 · оплата 26.4 дн.</div>
-    </div>
+  <details class="section">
+    <summary class="section-h">
+      <span class="section-t">2. YTD отгрузки · 2026</span>
+      <span class="section-m">по W · 01.01 → 11.12.2026 · оплата 26.4 дн.</span>
+    </summary>
     <div class="section-b">
       
 <div class="kpi-grid six">
   <div class="kpi"><div class="kpi-l">Заказы</div><div class="kpi-v">148</div></div>
-  <div class="kpi"><div class="kpi-l">Позиции</div><div class="kpi-v">192</div></div>
+  <div class="kpi"><div class="kpi-l">Строки</div><div class="kpi-v">192</div></div>
   <div class="kpi"><div class="kpi-l">Выручка</div><div class="kpi-v">1 617 911</div></div>
   <div class="kpi"><div class="kpi-l">Маржа</div><div class="kpi-v">456 162<span class="kpi-s">28.2%</span></div></div>
-  <div class="kpi"><div class="kpi-l">Срок STK</div><div class="kpi-v">64.2 дн. · 182 поз.</div></div>
-  <div class="kpi"><div class="kpi-l">Оплата W→клиент</div><div class="kpi-v">26.4 дн. · 168 поз.</div></div>
+  <div class="kpi"><div class="kpi-l">Срок поставки</div><div class="kpi-v">64.2 дн. · 182 стр.</div></div>
+  <div class="kpi"><div class="kpi-l">Срок оплаты</div><div class="kpi-v">26.4 дн. · 168 стр.</div></div>
 </div>
       <div class="split-grid"><div class="split-card">
   <div class="split-t">ROTABLE (+GSE/KIT)</div>
-  <div class="split-m">51 зак. · 55 поз.</div>
+  <div class="split-m">51 зак. · 55 стр.</div>
   <div class="split-v">1 333 356</div>
   <div class="split-s">маржа 378 499 · 28.4%</div>
 </div><div class="split-card">
   <div class="split-t">EXPENDABLE (+consumable)</div>
-  <div class="split-m">98 зак. · 137 поз.</div>
+  <div class="split-m">98 зак. · 137 стр.</div>
   <div class="split-v">284 555</div>
   <div class="split-s">маржа 77 663 · 27.3%</div>
 </div></div>
@@ -218,7 +210,7 @@ details.block .data th, details.block .data td { padding-left:12px; padding-righ
       
 <table class="data">
   <thead><tr>
-    <th>Месяц 2026 (W · отгрузка)</th><th class="num">Заказы</th><th class="num">Поз.</th>
+    <th>Месяц 2026 (W · отгрузка)</th><th class="num">Заказы</th><th class="num">Строки</th>
     <th class="num">Выручка</th><th class="num">Маржа</th><th class="num">%</th>
   </tr></thead>
   <tbody><tr><td>Январь</td><td class='num'>1</td><td class='num'>1</td><td class='num'>109 700</td><td class='num'>31 523</td><td class='num'>28.7%</td></tr>
@@ -234,129 +226,75 @@ details.block .data th, details.block .data td { padding-left:12px; padding-righ
 <tr><td>Ноябрь</td><td class='num'>15</td><td class='num'>21</td><td class='num'>140 970</td><td class='num'>41 980</td><td class='num'>29.8%</td></tr>
 <tr><td>Декабрь</td><td class='num'>5</td><td class='num'>5</td><td class='num'>29 930</td><td class='num'>9 090</td><td class='num'>30.4%</td></tr></tbody>
 </table>
-      <h3>Топ поставщиков</h3>
-      
-<table class="data">
-  <thead><tr>
-    <th>Поставщик</th><th class="num">Заказы</th><th class="num">Поз.</th>
-    <th class="num">Выручка</th><th class="num">Маржа</th><th class="num">%</th>
-  </tr></thead>
-  <tbody><tr><td>IBERIA</td><td class='num'>28</td><td class='num'>28</td><td class='num'>874 739</td><td class='num'>248 340</td><td class='num'>28.4%</td></tr><tr><td>JET TECHNIC</td><td class='num'>27</td><td class='num'>32</td><td class='num'>451 515</td><td class='num'>134 813</td><td class='num'>29.9%</td></tr><tr><td>LUFTHANSA</td><td class='num'>64</td><td class='num'>81</td><td class='num'>209 752</td><td class='num'>51 119</td><td class='num'>24.4%</td></tr><tr><td>BLUE OCEAN SOLUTIONS</td><td class='num'>33</td><td class='num'>43</td><td class='num'>55 435</td><td class='num'>16 339</td><td class='num'>29.5%</td></tr><tr><td>ФЭИ</td><td class='num'>3</td><td class='num'>3</td><td class='num'>17 120</td><td class='num'>2 873</td><td class='num'>16.8%</td></tr><tr><td>AERO 24/7</td><td class='num'>1</td><td class='num'>1</td><td class='num'>4 700</td><td class='num'>1 043</td><td class='num'>22.2%</td></tr><tr><td>PRIMUS AVIATION</td><td class='num'>3</td><td class='num'>4</td><td class='num'>4 650</td><td class='num'>1 636</td><td class='num'>35.2%</td></tr></tbody>
-</table>
     </div>
-  </section>
+  </details>
 
-  <section class="section">
-    <div class="section-h">
-      <div class="section-t">3. Дебиторка</div>
-      <div class="section-m">отгружено, остаток к оплате клиентом</div>
-    </div>
+  <details class="section" open>
+    <summary class="section-h">
+      <span class="section-t">3. Дебиторка</span>
+      <span class="section-m">отгружено, остаток к оплате клиентом</span>
+    </summary>
     <div class="section-b">
       
 <div class="alert">
   <div><strong>17</strong> заказов ·
-       <strong>17</strong> поз. ·
-       остаток <strong class="warn">186 730</strong>
-       (выручка позиций 186 730)</div>
-  <div class="chips"><span class='chip'>0–14 дн. · 5</span><span class='chip'>15–30 дн. · 8</span><span class='chip'>31–60 дн. · 1</span><span class='chip'>90+ дн. · 3</span></div>
+       <strong>17</strong> строк ·
+       остаток <strong class="warn">186 730</strong></div>
 </div>
 <table class="data compact">
   <thead><tr>
-    <th>Счёт</th><th>P/N</th><th>Описание</th><th>Status</th><th>W</th>
-    <th class="num">Остаток</th><th class="num">Sale</th><th>Возраст</th><th>Тип оплаты</th>
+    <th>Счёт</th><th>P/N</th><th>Описание</th><th>W</th>
+    <th class="num">Остаток</th><th class="num">Sale</th><th>Тип оплаты</th>
   </tr></thead>
-  <tbody><tr><td class='mono'>30062612325</td><td class='mono'>186A1001-23</td><td>Leading Edge assy - LH SIDE</td><td>4 FINISHED</td><td>2026-10-21</td><td class='num warn'>54 000</td><td class='num'>54 000</td><td>51 дн.</td><td>Постоплата 100%</td></tr><tr><td class='mono'>25092612265 / 7122612005</td><td class='mono'>4952447</td><td>Bleed Air Valve</td><td>4 FINISHED</td><td>2026-12-06</td><td class='num warn'>17 800</td><td class='num'>17 800</td><td>5 дн.</td><td>Постоплата 100%</td></tr><tr><td class='mono'>2112611385 / 25112618455</td><td class='mono'>2955T100-9</td><td>PDU-Power Drive Unit</td><td>4 FINISHED</td><td>2026-11-25</td><td class='num warn'>17 400</td><td class='num'>17 400</td><td>16 дн.</td><td>Постоплата 100%</td></tr><tr><td class='mono'>18112616455 / 6102616435</td><td class='mono'>1211313-010</td><td>Actuator-Var Stator</td><td>4 FINISHED</td><td>2026-11-22</td><td class='num warn'>17 300</td><td class='num'>17 300</td><td>19 дн.</td><td>Постоплата 100%</td></tr><tr><td class='mono'>23102610235 / 25112618455</td><td class='mono'>D97C00-615</td><td>Actuator, Electrical</td><td>4 FINISHED</td><td>2026-11-25</td><td class='num warn'>17 300</td><td class='num'>17 300</td><td>16 дн.</td><td>Постоплата 100%</td></tr><tr><td class='mono'>23112612025</td><td class='mono'>4-60000H883-00</td><td>Drain Mast Assy</td><td>4 FINISHED</td><td>2026-11-24</td><td class='num warn'>16 100</td><td class='num'>16 100</td><td>17 дн.</td><td>Постоплата 100%</td></tr><tr><td class='mono'>18112616455 / 14092612275</td><td class='mono'>398908-5</td><td>VALVE</td><td>4 FINISHED</td><td>2026-11-22</td><td class='num warn'>15 100</td><td class='num'>15 100</td><td>19 дн.</td><td>Постоплата 100%</td></tr><tr><td class='mono'>9102617175   / 25112618455</td><td class='mono'>113A9352-3</td><td>Tailcone-Flap SPRT Assy</td><td>4 FINISHED</td><td>2026-11-25</td><td class='num warn'>14 300</td><td class='num'>14 300</td><td>16 дн.</td><td>Постоплата 100%</td></tr><tr><td class='mono'>13072615435</td><td class='mono'>285W0024-1B</td><td>Handset Module Assy</td><td>4 FINISHED</td><td>2026-12-07</td><td class='num warn'>6 200</td><td class='num'>6 200</td><td>4 дн.</td><td>Постоплата 100%</td></tr><tr><td class='mono'>15092612455 / 9122610295</td><td class='mono'>SJ30066</td><td>Angle, Outer</td><td>4 FINISHED</td><td>2026-12-10</td><td class='num warn'>5 490</td><td class='num'>5 490</td><td>1 дн.</td><td>Постоплата 100%</td></tr><tr><td class='mono'>24092617485 / 25112618455</td><td class='mono'>822-1047-030</td><td>VHF Transceiver</td><td>4 FINISHED</td><td>2026-11-25</td><td class='num warn'>2 800</td><td class='num'>2 800</td><td>16 дн.</td><td>Постоплата 100%</td></tr><tr><td class='mono'>29082513500-1</td><td class='mono'>ASP-LC-2AC06</td><td>Collar</td><td>8 WARRANTY</td><td>2025-10-06</td><td class='num warn'>700</td><td class='num'>700</td><td>431 дн.</td><td>Постоплата 100%</td></tr><tr><td class='mono'>29082513400-2</td><td class='mono'>ASPLCMV06</td><td>Collar</td><td>4 FINISHED</td><td>2026-05-08</td><td class='num warn'>700</td><td class='num'>700</td><td>217 дн.</td><td>Постоплата 100%</td></tr><tr><td class='mono'>25062615055</td><td class='mono'>M301-1562</td><td>RELAY</td><td>4 FINISHED</td><td>2026-08-01</td><td class='num warn'>600</td><td class='num'>600</td><td>132 дн.</td><td>Постоплата 100%</td></tr><tr><td class='mono'>9102613455 / 25112618455</td><td class='mono'>AS43013-156</td><td>RING, SEALING</td><td>4 FINISHED</td><td>2026-11-25</td><td class='num warn'>500</td><td class='num'>500</td><td>16 дн.</td><td>Постоплата 100%</td></tr><tr><td class='mono'>17092615365 / 9122610295</td><td class='mono'>MS27980-1N</td><td>Snap fastener</td><td>4 FINISHED</td><td>2026-12-10</td><td class='num warn'>240</td><td class='num'>240</td><td>1 дн.</td><td>Постоплата 100%</td></tr><tr><td class='mono'>17092613345 / 3122617025</td><td class='mono'>MS27980-7N</td><td>Snap fastener</td><td>4 FINISHED</td><td>2026-12-07</td><td class='num warn'>200</td><td class='num'>200</td><td>4 дн.</td><td>Постоплата 100%</td></tr></tbody>
+  <tbody><tr><td class='mono'>30062612325</td><td class='mono'>186A1001-23</td><td>Leading Edge assy - LH SIDE</td><td>2026-10-21</td><td class='num warn'>54 000</td><td class='num'>54 000</td><td>Постоплата 100%</td></tr><tr><td class='mono'>25092612265 / 7122612005</td><td class='mono'>4952447</td><td>Bleed Air Valve</td><td>2026-12-06</td><td class='num warn'>17 800</td><td class='num'>17 800</td><td>Постоплата 100%</td></tr><tr><td class='mono'>2112611385 / 25112618455</td><td class='mono'>2955T100-9</td><td>PDU-Power Drive Unit</td><td>2026-11-25</td><td class='num warn'>17 400</td><td class='num'>17 400</td><td>Постоплата 100%</td></tr><tr><td class='mono'>18112616455 / 6102616435</td><td class='mono'>1211313-010</td><td>Actuator-Var Stator</td><td>2026-11-22</td><td class='num warn'>17 300</td><td class='num'>17 300</td><td>Постоплата 100%</td></tr><tr><td class='mono'>23102610235 / 25112618455</td><td class='mono'>D97C00-615</td><td>Actuator, Electrical</td><td>2026-11-25</td><td class='num warn'>17 300</td><td class='num'>17 300</td><td>Постоплата 100%</td></tr><tr><td class='mono'>23112612025</td><td class='mono'>4-60000H883-00</td><td>Drain Mast Assy</td><td>2026-11-24</td><td class='num warn'>16 100</td><td class='num'>16 100</td><td>Постоплата 100%</td></tr><tr><td class='mono'>18112616455 / 14092612275</td><td class='mono'>398908-5</td><td>VALVE</td><td>2026-11-22</td><td class='num warn'>15 100</td><td class='num'>15 100</td><td>Постоплата 100%</td></tr><tr><td class='mono'>9102617175   / 25112618455</td><td class='mono'>113A9352-3</td><td>Tailcone-Flap SPRT Assy</td><td>2026-11-25</td><td class='num warn'>14 300</td><td class='num'>14 300</td><td>Постоплата 100%</td></tr><tr><td class='mono'>13072615435</td><td class='mono'>285W0024-1B</td><td>Handset Module Assy</td><td>2026-12-07</td><td class='num warn'>6 200</td><td class='num'>6 200</td><td>Постоплата 100%</td></tr><tr><td class='mono'>15092612455 / 9122610295</td><td class='mono'>SJ30066</td><td>Angle, Outer</td><td>2026-12-10</td><td class='num warn'>5 490</td><td class='num'>5 490</td><td>Постоплата 100%</td></tr><tr><td class='mono'>24092617485 / 25112618455</td><td class='mono'>822-1047-030</td><td>VHF Transceiver</td><td>2026-11-25</td><td class='num warn'>2 800</td><td class='num'>2 800</td><td>Постоплата 100%</td></tr><tr><td class='mono'>29082513500-1</td><td class='mono'>ASP-LC-2AC06</td><td>Collar</td><td>2025-10-06</td><td class='num warn'>700</td><td class='num'>700</td><td>Постоплата 100%</td></tr><tr><td class='mono'>29082513400-2</td><td class='mono'>ASPLCMV06</td><td>Collar</td><td>2026-05-08</td><td class='num warn'>700</td><td class='num'>700</td><td>Постоплата 100%</td></tr><tr><td class='mono'>25062615055</td><td class='mono'>M301-1562</td><td>RELAY</td><td>2026-08-01</td><td class='num warn'>600</td><td class='num'>600</td><td>Постоплата 100%</td></tr><tr><td class='mono'>9102613455 / 25112618455</td><td class='mono'>AS43013-156</td><td>RING, SEALING</td><td>2026-11-25</td><td class='num warn'>500</td><td class='num'>500</td><td>Постоплата 100%</td></tr><tr><td class='mono'>17092615365 / 9122610295</td><td class='mono'>MS27980-1N</td><td>Snap fastener</td><td>2026-12-10</td><td class='num warn'>240</td><td class='num'>240</td><td>Постоплата 100%</td></tr><tr><td class='mono'>17092613345 / 3122617025</td><td class='mono'>MS27980-7N</td><td>Snap fastener</td><td>2026-12-07</td><td class='num warn'>200</td><td class='num'>200</td><td>Постоплата 100%</td></tr></tbody>
 </table>
     </div>
-  </section>
+  </details>
 
-  <section class="section">
-    <div class="section-h">
-      <div class="section-t">4. Заказы в работе</div>
-      <div class="section-m">без даты фактической поставки W</div>
-    </div>
+  <details class="section" open>
+    <summary class="section-h">
+      <span class="section-t">4. Заказы в работе</span>
+      <span class="section-m">без W · ROTABLE / EXPENDABLE</span>
+    </summary>
     <div class="section-b">
       
 <div class="alert soft">
-  <div><strong>35</strong> заказов ·
-       <strong>40</strong> поз. ·
-       pipeline <strong>143 137</strong></div>
-  <div class="chips"><span class='chip'>1 NOT PAID · 13 · 26 622</span><span class='chip'>2 PAID · 20 · 96 435</span><span class='chip'>3 SHIPPED · 3 · 3 340</span><span class='chip'>6 TROUBLE · 3 · 5 240</span><span class='chip'>8 WARRANTY · 1 · 11 500</span></div>
+  <div><strong>33</strong> заказов ·
+       <strong>38</strong> строк ·
+       pipeline <strong>121 637</strong></div>
 </div>
 
 <details class="block" open>
   <summary>
-    <span class="block-t">1 NOT PAID</span>
-    <span class="block-m">10 зак. ·
-      13 поз. · 26 622</span>
+    <span class="block-t">ROTABLE (+GSE/KIT)</span>
+    <span class="block-m">9 зак. ·
+      10 стр. · 95 200</span>
   </summary>
   <table class="data compact">
     <thead><tr>
-      <th>Счёт</th><th>P/N</th><th>Описание</th><th>Поставщик</th>
-      <th>Lead</th><th>Q</th><th>В работе</th><th class="num">Sale</th>
+      <th>Счёт</th><th>P/N</th><th>Описание</th>
+      <th>Q</th><th>В работе</th><th class="num">Sale</th>
     </tr></thead>
-    <tbody><tr><td class='mono'>TBA</td><td class='mono'>2124M62P04</td><td>Fan-Fadec Cooling</td><td>LUFTHANSA</td><td>STK</td><td>2026-02-12</td><td>302 дн.</td><td class='num'>10 000</td></tr><tr><td class='mono'>28102613465</td><td class='mono'>172856</td><td>SEAL, TAMPER</td><td>LUFTHANSA</td><td>STK</td><td>2026-10-28</td><td>44 дн.</td><td class='num'>840</td></tr><tr><td class='mono'>28102616455</td><td class='mono'>H-1334</td><td>Seal, stat-o</td><td>BLUE OCEAN SOLUTIONS</td><td>STK</td><td>2026-10-28</td><td>44 дн.</td><td class='num'>264</td></tr><tr><td class='mono'>28102616455</td><td class='mono'>G-1100-105520</td><td>Bolt</td><td>BLUE OCEAN SOLUTIONS</td><td>STK</td><td>2026-10-28</td><td>44 дн.</td><td class='num'>264</td></tr><tr><td class='mono'>28102616455</td><td class='mono'>G-1202-1055</td><td>Stopnut</td><td>BLUE OCEAN SOLUTIONS</td><td>STK</td><td>2026-10-28</td><td>44 дн.</td><td class='num'>264</td></tr><tr><td class='mono'>18112616085</td><td class='mono'>MGG1044-06</td><td>LAMP</td><td>LUFTHANSA</td><td>STK</td><td>2026-11-18</td><td>23 дн.</td><td class='num'>700</td></tr><tr><td class='mono'>19112616475</td><td class='mono'>SL618-3CM</td><td>INSERT</td><td>LUFTHANSA</td><td>STK</td><td>2026-11-19</td><td>22 дн.</td><td class='num'>2 000</td></tr><tr><td class='mono'>23112612295</td><td class='mono'>171-03302-901WE</td><td>Gasket</td><td>LUFTHANSA</td><td>STK</td><td>2026-11-23</td><td>18 дн.</td><td class='num'>640</td></tr><tr><td class='mono'>24112615145</td><td class='mono'>PPA1103-00</td><td>Detector Smoke</td><td>LUFTHANSA</td><td>STK</td><td>2026-11-24</td><td>17 дн.</td><td class='num'>2 800</td></tr><tr><td class='mono'>24112615145</td><td class='mono'>PPA1103-00</td><td>Detector Smoke</td><td>LUFTHANSA</td><td>STK</td><td>2026-11-24</td><td>17 дн.</td><td class='num'>2 250</td></tr><tr><td class='mono'>2122617095</td><td class='mono'>005LG005B</td><td>LANDING GEAR CONTROL AND INTERFACE UNIT</td><td>JET TECHNIC</td><td>STK</td><td>2026-12-02</td><td>9 дн.</td><td class='num'>5 500</td></tr><tr><td class='mono'>2122617275</td><td class='mono'>MS21076-3</td><td>Nutplate</td><td>LUFTHANSA</td><td>STK</td><td>2026-12-02</td><td>9 дн.</td><td class='num'>500</td></tr><tr><td class='mono'>8122616275</td><td class='mono'>45387-10</td><td>Latch-Snap</td><td>LUFTHANSA</td><td>STK</td><td>2026-12-08</td><td>3 дн.</td><td class='num'>600</td></tr></tbody>
+    <tbody><tr><td class='mono'>13072615505</td><td class='mono'>1001246-3</td><td>Bleed Pressure Regulation Valve</td><td>2026-07-13</td><td>151 дн.</td><td class='num'>48 300</td></tr><tr><td class='mono'>19102610525</td><td class='mono'>6610-20565-01</td><td>Actuator-Rotary</td><td>2026-10-19</td><td>53 дн.</td><td class='num'>8 100</td></tr><tr><td class='mono'>23102615255</td><td class='mono'>285T0855-1</td><td>FDAS Controller</td><td>2026-10-23</td><td>49 дн.</td><td class='num'>2 800</td></tr><tr><td class='mono'>26102613245</td><td class='mono'>4063-18203</td><td>VALVE-ISOLATION</td><td>2026-10-26</td><td>46 дн.</td><td class='num'>8 400</td></tr><tr><td class='mono'>2112611535</td><td class='mono'>321000M03</td><td>SSTU-SIDE STICK
+TRANSDUCER UNIT</td><td>2026-11-02</td><td>39 дн.</td><td class='num'>3 000</td></tr><tr><td class='mono'>20112615525</td><td class='mono'>285A1710-2</td><td>Module assy-Attendant Panel Lighting</td><td>2026-11-20</td><td>21 дн.</td><td class='num'>2 950</td></tr><tr><td class='mono'>24112615145</td><td class='mono'>PPA1103-00</td><td>Detector Smoke</td><td>2026-11-24</td><td>17 дн.</td><td class='num'>2 800</td></tr><tr><td class='mono'>24112615145</td><td class='mono'>PPA1103-00</td><td>Detector Smoke</td><td>2026-11-24</td><td>17 дн.</td><td class='num'>2 250</td></tr><tr><td class='mono'>27112615545</td><td class='mono'>3883297-9</td><td>Divider Assy, Flow</td><td>2026-11-27</td><td>14 дн.</td><td class='num'>11 100</td></tr><tr><td class='mono'>2122617095</td><td class='mono'>005LG005B</td><td>LANDING GEAR CONTROL AND INTERFACE UNIT</td><td>2026-12-02</td><td>9 дн.</td><td class='num'>5 500</td></tr></tbody>
   </table>
 </details>
 <details class="block" open>
   <summary>
-    <span class="block-t">2 PAID</span>
-    <span class="block-m">18 зак. ·
-      20 поз. · 96 435</span>
+    <span class="block-t">EXPENDABLE (+consumable)</span>
+    <span class="block-m">24 зак. ·
+      28 стр. · 26 437</span>
   </summary>
   <table class="data compact">
     <thead><tr>
-      <th>Счёт</th><th>P/N</th><th>Описание</th><th>Поставщик</th>
-      <th>Lead</th><th>Q</th><th>В работе</th><th class="num">Sale</th>
+      <th>Счёт</th><th>P/N</th><th>Описание</th>
+      <th>Q</th><th>В работе</th><th class="num">Sale</th>
     </tr></thead>
-    <tbody><tr><td class='mono'>13072615505</td><td class='mono'>1001246-3</td><td>Bleed Pressure Regulation Valve</td><td>IBERIA</td><td>STK</td><td>2026-07-13</td><td>151 дн.</td><td class='num'>48 300</td></tr><tr><td class='mono'>8102617225</td><td class='mono'>ABS0951B3LM043</td><td>SWITCH-PUSHBUTTON</td><td>LUFTHANSA</td><td>STK</td><td>2026-10-08</td><td>64 дн.</td><td class='num'>3 480</td></tr><tr><td class='mono'>19102610525</td><td class='mono'>6610-20565-01</td><td>Actuator-Rotary</td><td>IBERIA</td><td>STK</td><td>2026-10-19</td><td>53 дн.</td><td class='num'>8 100</td></tr><tr><td class='mono'>19102617075</td><td class='mono'>63-533</td><td>Nut</td><td>LUFTHANSA</td><td>STK</td><td>2026-10-19</td><td>53 дн.</td><td class='num'>3 400</td></tr><tr><td class='mono'>20102613375</td><td class='mono'>M81969/14-02</td><td>TOOL - WIRE INSERTION AND EXTRACTION</td><td>LUFTHANSA</td><td>STK</td><td>2026-10-20</td><td>52 дн.</td><td class='num'>300</td></tr><tr><td class='mono'>23102615255</td><td class='mono'>285T0855-1</td><td>FDAS Controller</td><td>LUFTHANSA</td><td>STK</td><td>2026-10-23</td><td>49 дн.</td><td class='num'>2 800</td></tr><tr><td class='mono'>26102613245</td><td class='mono'>4063-18203</td><td>VALVE-ISOLATION</td><td>LUFTHANSA</td><td>STK</td><td>2026-10-26</td><td>46 дн.</td><td class='num'>8 400</td></tr><tr><td class='mono'>27102613455</td><td class='mono'>737</td><td>Bulb</td><td>LUFTHANSA</td><td>STK</td><td>2026-10-27</td><td>45 дн.</td><td class='num'>345</td></tr><tr><td class='mono'>29102612525</td><td class='mono'>3101768-1</td><td>PACKING - PREFORMED</td><td>LUFTHANSA</td><td>STK</td><td>2026-10-29</td><td>43 дн.</td><td class='num'>960</td></tr><tr><td class='mono'>29102612525</td><td class='mono'>3612628-2</td><td>PACKING</td><td>LUFTHANSA</td><td>STK</td><td>2026-10-29</td><td>43 дн.</td><td class='num'>372</td></tr><tr><td class='mono'>30102615395</td><td class='mono'>1864</td><td>BULB</td><td>LUFTHANSA</td><td>STK</td><td>2026-10-30</td><td>42 дн.</td><td class='num'>296</td></tr><tr><td class='mono'>2112611535</td><td class='mono'>321000M03</td><td>SSTU-SIDE STICK
-TRANSDUCER UNIT</td><td>LUFTHANSA</td><td>STK</td><td>2026-11-02</td><td>39 дн.</td><td class='num'>3 000</td></tr><tr><td class='mono'>5112614435</td><td class='mono'>BACB28AK07-045</td><td>Bearing</td><td>LUFTHANSA</td><td>STK</td><td>2026-11-05</td><td>36 дн.</td><td class='num'>371</td></tr><tr><td class='mono'>10112616255</td><td class='mono'>3071BPE</td><td>Lamp</td><td>LUFTHANSA</td><td>STK</td><td>2026-11-10</td><td>31 дн.</td><td class='num'>636</td></tr><tr><td class='mono'>16112611135</td><td class='mono'>220550</td><td>Nozzle</td><td>LUFTHANSA</td><td>STK</td><td>2026-11-16</td><td>25 дн.</td><td class='num'>450</td></tr><tr><td class='mono'>18112617075</td><td class='mono'>NAS1726-5E</td><td>NUT</td><td>LUFTHANSA</td><td>STK</td><td>2026-11-18</td><td>23 дн.</td><td class='num'>400</td></tr><tr><td class='mono'>20112615525</td><td class='mono'>285A1710-2</td><td>Module assy-Attendant Panel Lighting</td><td>JET TECHNIC</td><td>STK</td><td>2026-11-20</td><td>21 дн.</td><td class='num'>2 950</td></tr><tr><td class='mono'>2411261001-2</td><td class='mono'>M83461-2-904</td><td>Packing</td><td>LUFTHANSA</td><td>STK</td><td>2026-11-24</td><td>17 дн.</td><td class='num'>390</td></tr><tr><td class='mono'>2411261001-2</td><td class='mono'>AS3208-28</td><td>Packing</td><td>LUFTHANSA</td><td>STK</td><td>2026-11-24</td><td>17 дн.</td><td class='num'>385</td></tr><tr><td class='mono'>27112615545</td><td class='mono'>3883297-9</td><td>Divider Assy, Flow</td><td>JET TECHNIC</td><td>STK</td><td>2026-11-27</td><td>14 дн.</td><td class='num'>11 100</td></tr></tbody>
-  </table>
-</details>
-<details class="block" open>
-  <summary>
-    <span class="block-t">3 SHIPPED</span>
-    <span class="block-m">3 зак. ·
-      3 поз. · 3 340</span>
-  </summary>
-  <table class="data compact">
-    <thead><tr>
-      <th>Счёт</th><th>P/N</th><th>Описание</th><th>Поставщик</th>
-      <th>Lead</th><th>Q</th><th>В работе</th><th class="num">Sale</th>
-    </tr></thead>
-    <tbody><tr><td class='mono'>28102617295</td><td class='mono'>DTH44AR182</td><td>Hose-oxy filling</td><td>BLUE OCEAN SOLUTIONS</td><td>STK</td><td>2026-10-28</td><td>44 дн.</td><td class='num'>2 200</td></tr><tr><td class='mono'>5112614005</td><td class='mono'>ABS0064-01</td><td>Switch - Pushbutton</td><td>BLUE OCEAN SOLUTIONS</td><td>STK</td><td>2026-11-05</td><td>36 дн.</td><td class='num'>760</td></tr><tr><td class='mono'>9112611535</td><td class='mono'>J1438P019</td><td>PACKING</td><td>BLUE OCEAN SOLUTIONS</td><td>STK</td><td>2026-11-09</td><td>32 дн.</td><td class='num'>380</td></tr></tbody>
-  </table>
-</details>
-<details class="block" open>
-  <summary>
-    <span class="block-t">6 TROUBLE</span>
-    <span class="block-m">3 зак. ·
-      3 поз. · 5 240</span>
-  </summary>
-  <table class="data compact">
-    <thead><tr>
-      <th>Счёт</th><th>P/N</th><th>Описание</th><th>Поставщик</th>
-      <th>Lead</th><th>Q</th><th>В работе</th><th class="num">Sale</th>
-    </tr></thead>
-    <tbody><tr><td class='mono'>22092611245</td><td class='mono'>EN2997SE61407FN</td><td>CONNECTOR</td><td>LUFTHANSA</td><td>STK</td><td>2026-09-22</td><td>80 дн.</td><td class='num'>720</td></tr><tr><td class='mono'>5112613555</td><td class='mono'>GSC10-4028-00</td><td>Cable-adapter</td><td>BLUE OCEAN SOLUTIONS</td><td>STK</td><td>2026-11-05</td><td>36 дн.</td><td class='num'>4 240</td></tr><tr><td class='mono'>3122616065</td><td class='mono'>MS35207-263</td><td>SCREW</td><td>ФЭИ</td><td>STK</td><td>2026-12-03</td><td>8 дн.</td><td class='num'>280</td></tr></tbody>
-  </table>
-</details>
-<details class="block" open>
-  <summary>
-    <span class="block-t">8 WARRANTY</span>
-    <span class="block-m">1 зак. ·
-      1 поз. · 11 500</span>
-  </summary>
-  <table class="data compact">
-    <thead><tr>
-      <th>Счёт</th><th>P/N</th><th>Описание</th><th>Поставщик</th>
-      <th>Lead</th><th>Q</th><th>В работе</th><th class="num">Sale</th>
-    </tr></thead>
-    <tbody><tr><td class='mono'>6082411195</td><td class='mono'>204050-11</td><td>Machine Assy - Air Cycle</td><td>LUFTHANSA</td><td>nan</td><td>2024-08-06</td><td>857 дн.</td><td class='num'>11 500</td></tr></tbody>
+    <tbody><tr><td class='mono'>22092611245</td><td class='mono'>EN2997SE61407FN</td><td>CONNECTOR</td><td>2026-09-22</td><td>80 дн.</td><td class='num'>720</td></tr><tr><td class='mono'>8102617225</td><td class='mono'>ABS0951B3LM043</td><td>SWITCH-PUSHBUTTON</td><td>2026-10-08</td><td>64 дн.</td><td class='num'>3 480</td></tr><tr><td class='mono'>19102617075</td><td class='mono'>63-533</td><td>Nut</td><td>2026-10-19</td><td>53 дн.</td><td class='num'>3 400</td></tr><tr><td class='mono'>20102613375</td><td class='mono'>M81969/14-02</td><td>TOOL - WIRE INSERTION AND EXTRACTION</td><td>2026-10-20</td><td>52 дн.</td><td class='num'>300</td></tr><tr><td class='mono'>27102613455</td><td class='mono'>737</td><td>Bulb</td><td>2026-10-27</td><td>45 дн.</td><td class='num'>345</td></tr><tr><td class='mono'>28102617295</td><td class='mono'>DTH44AR182</td><td>Hose-oxy filling</td><td>2026-10-28</td><td>44 дн.</td><td class='num'>2 200</td></tr><tr><td class='mono'>28102613465</td><td class='mono'>172856</td><td>SEAL, TAMPER</td><td>2026-10-28</td><td>44 дн.</td><td class='num'>840</td></tr><tr><td class='mono'>28102616455</td><td class='mono'>H-1334</td><td>Seal, stat-o</td><td>2026-10-28</td><td>44 дн.</td><td class='num'>264</td></tr><tr><td class='mono'>28102616455</td><td class='mono'>G-1100-105520</td><td>Bolt</td><td>2026-10-28</td><td>44 дн.</td><td class='num'>264</td></tr><tr><td class='mono'>28102616455</td><td class='mono'>G-1202-1055</td><td>Stopnut</td><td>2026-10-28</td><td>44 дн.</td><td class='num'>264</td></tr><tr><td class='mono'>29102612525</td><td class='mono'>3101768-1</td><td>PACKING - PREFORMED</td><td>2026-10-29</td><td>43 дн.</td><td class='num'>960</td></tr><tr><td class='mono'>29102612525</td><td class='mono'>3612628-2</td><td>PACKING</td><td>2026-10-29</td><td>43 дн.</td><td class='num'>372</td></tr><tr><td class='mono'>30102615395</td><td class='mono'>1864</td><td>BULB</td><td>2026-10-30</td><td>42 дн.</td><td class='num'>296</td></tr><tr><td class='mono'>5112613555</td><td class='mono'>GSC10-4028-00</td><td>Cable-adapter</td><td>2026-11-05</td><td>36 дн.</td><td class='num'>4 240</td></tr><tr><td class='mono'>5112614005</td><td class='mono'>ABS0064-01</td><td>Switch - Pushbutton</td><td>2026-11-05</td><td>36 дн.</td><td class='num'>760</td></tr><tr><td class='mono'>5112614435</td><td class='mono'>BACB28AK07-045</td><td>Bearing</td><td>2026-11-05</td><td>36 дн.</td><td class='num'>371</td></tr><tr><td class='mono'>9112611535</td><td class='mono'>J1438P019</td><td>PACKING</td><td>2026-11-09</td><td>32 дн.</td><td class='num'>380</td></tr><tr><td class='mono'>10112616255</td><td class='mono'>3071BPE</td><td>Lamp</td><td>2026-11-10</td><td>31 дн.</td><td class='num'>636</td></tr><tr><td class='mono'>16112611135</td><td class='mono'>220550</td><td>Nozzle</td><td>2026-11-16</td><td>25 дн.</td><td class='num'>450</td></tr><tr><td class='mono'>18112616085</td><td class='mono'>MGG1044-06</td><td>LAMP</td><td>2026-11-18</td><td>23 дн.</td><td class='num'>700</td></tr><tr><td class='mono'>18112617075</td><td class='mono'>NAS1726-5E</td><td>NUT</td><td>2026-11-18</td><td>23 дн.</td><td class='num'>400</td></tr><tr><td class='mono'>19112616475</td><td class='mono'>SL618-3CM</td><td>INSERT</td><td>2026-11-19</td><td>22 дн.</td><td class='num'>2 000</td></tr><tr><td class='mono'>23112612295</td><td class='mono'>171-03302-901WE</td><td>Gasket</td><td>2026-11-23</td><td>18 дн.</td><td class='num'>640</td></tr><tr><td class='mono'>2411261001-2</td><td class='mono'>M83461-2-904</td><td>Packing</td><td>2026-11-24</td><td>17 дн.</td><td class='num'>390</td></tr><tr><td class='mono'>2411261001-2</td><td class='mono'>AS3208-28</td><td>Packing</td><td>2026-11-24</td><td>17 дн.</td><td class='num'>385</td></tr><tr><td class='mono'>2122617275</td><td class='mono'>MS21076-3</td><td>Nutplate</td><td>2026-12-02</td><td>9 дн.</td><td class='num'>500</td></tr><tr><td class='mono'>3122616065</td><td class='mono'>MS35207-263</td><td>SCREW</td><td>2026-12-03</td><td>8 дн.</td><td class='num'>280</td></tr><tr><td class='mono'>8122616275</td><td class='mono'>45387-10</td><td>Latch-Snap</td><td>2026-12-08</td><td>3 дн.</td><td class='num'>600</td></tr></tbody>
   </table>
 </details>
     </div>
-  </section>
+  </details>
 
   <p class="foot">Источник: ТАЗ 11.12.2026.xlsx. Еженедельные отчёты выполненных заказов по-прежнему считаются только по W.</p>
 </div>

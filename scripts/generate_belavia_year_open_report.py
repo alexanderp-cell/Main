@@ -67,11 +67,20 @@ MONTHS_FULL = {
     11: "Ноябрь",
     12: "Декабрь",
 }
-OPEN_STATUS_ORDER = ("1 NOT PAID", "2 PAID", "3 SHIPPED", "6 TROUBLE")
+# Позиции, которые сознательно не показываем в «в работе».
+OPEN_EXCLUDE_DESC = (
+    "FAN-FADEC COOLING",
+    "MACHINE ASSY - AIR CYCLE",
+)
 
 
 def excluded_status(s: str) -> bool:
     return any(tok in s for tok in ("CANCEL", "REFUND", "SCRAP", "LOST"))
+
+
+def open_excluded_row(row) -> bool:
+    desc = str(row.get("_desc") or "").strip().upper()
+    return any(tok in desc for tok in OPEN_EXCLUDE_DESC)
 
 
 def margin_of(df: pd.DataFrame) -> float:
@@ -152,50 +161,32 @@ def filter_belavia(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def age_bucket(days: int) -> str:
-    if days <= 14:
-        return "0–14 дн."
-    if days <= 30:
-        return "15–30 дн."
-    if days <= 60:
-        return "31–60 дн."
-    if days <= 90:
-        return "61–90 дн."
-    return "90+ дн."
-
-
 def order_key(invoice: str) -> str:
     # primary invoice before newline / slash variants
     text = str(invoice or "").replace("\n", " / ").strip()
     return text or "—"
 
 
-def render_kpi_cards(k: dict, *, show_pay: bool = False) -> str:
+def render_kpi_cards(k: dict) -> str:
     mp = f"{k['margin_pct']:.1f}%" if k["margin_pct"] is not None else "—"
     lead = (
-        f"{fmt_days(k['lead_avg'])} дн. · {fmt_int(k['lead_n'])} поз."
+        f"{fmt_days(k['lead_avg'])} дн. · {fmt_int(k['lead_n'])} стр."
         if k["lead_avg"] is not None
         else "—"
     )
     pay = (
-        f"{fmt_days(k['pay_avg'])} дн. · {fmt_int(k['pay_n'])} поз."
+        f"{fmt_days(k['pay_avg'])} дн. · {fmt_int(k['pay_n'])} стр."
         if k.get("pay_avg") is not None
         else "—"
     )
-    pay_card = (
-        f'<div class="kpi"><div class="kpi-l">Оплата W→клиент</div><div class="kpi-v">{pay}</div></div>'
-        if show_pay
-        else ""
-    )
-    grid_class = "kpi-grid six" if show_pay else "kpi-grid"
     return f"""
-<div class="{grid_class}">
+<div class="kpi-grid six">
   <div class="kpi"><div class="kpi-l">Заказы</div><div class="kpi-v">{fmt_int(k['orders'])}</div></div>
-  <div class="kpi"><div class="kpi-l">Позиции</div><div class="kpi-v">{fmt_int(k['lines'])}</div></div>
+  <div class="kpi"><div class="kpi-l">Строки</div><div class="kpi-v">{fmt_int(k['lines'])}</div></div>
   <div class="kpi"><div class="kpi-l">Выручка</div><div class="kpi-v">{fmt_money(k['revenue'])}</div></div>
   <div class="kpi"><div class="kpi-l">Маржа</div><div class="kpi-v">{fmt_money(k['margin'])}<span class="kpi-s">{mp}</span></div></div>
-  <div class="kpi"><div class="kpi-l">Срок STK</div><div class="kpi-v">{lead}</div></div>
-  {pay_card}
+  <div class="kpi"><div class="kpi-l">Срок поставки</div><div class="kpi-v">{lead}</div></div>
+  <div class="kpi"><div class="kpi-l">Срок оплаты</div><div class="kpi-v">{pay}</div></div>
 </div>"""
 
 
@@ -227,7 +218,7 @@ def render_month_table(ytd: pd.DataFrame, year: int, date_col: str) -> str:
     return f"""
 <table class="data">
   <thead><tr>
-    <th>Месяц {year} ({axis})</th><th class="num">Заказы</th><th class="num">Поз.</th>
+    <th>Месяц {year} ({axis})</th><th class="num">Заказы</th><th class="num">Строки</th>
     <th class="num">Выручка</th><th class="num">Маржа</th><th class="num">%</th>
   </tr></thead>
   <tbody>{body}</tbody>
@@ -247,7 +238,7 @@ def render_bucket_split(ytd: pd.DataFrame) -> str:
         parts.append(
             f"""<div class="split-card">
   <div class="split-t">{html_escape(title)}</div>
-  <div class="split-m">{fmt_int(k['orders'])} зак. · {fmt_int(k['lines'])} поз.</div>
+  <div class="split-m">{fmt_int(k['orders'])} зак. · {fmt_int(k['lines'])} стр.</div>
   <div class="split-v">{fmt_money(k['revenue'])}</div>
   <div class="split-s">маржа {fmt_money(k['margin'])} · {mp}</div>
 </div>"""
@@ -259,46 +250,12 @@ def render_bucket_split(ytd: pd.DataFrame) -> str:
         parts.append(
             f"""<div class="split-card">
   <div class="split-t">Прочее</div>
-  <div class="split-m">{fmt_int(k['orders'])} зак. · {fmt_int(k['lines'])} поз.</div>
+  <div class="split-m">{fmt_int(k['orders'])} зак. · {fmt_int(k['lines'])} стр.</div>
   <div class="split-v">{fmt_money(k['revenue'])}</div>
   <div class="split-s">маржа {fmt_money(k['margin'])} · {mp}</div>
 </div>"""
         )
     return '<div class="split-grid">' + "".join(parts) + "</div>"
-
-
-def render_suppliers(ytd: pd.DataFrame, top_n: int = 8) -> str:
-    if ytd.empty:
-        return "<p class='empty'>Нет поставок</p>"
-    rows = []
-    grouped = (
-        ytd.groupby("_supplier", dropna=False)
-        .agg(orders=("_invoice", "nunique"), lines=("_invoice", "size"), rev=("_sale", "sum"))
-        .sort_values("rev", ascending=False)
-        .head(top_n)
-    )
-    for name, r in grouped.iterrows():
-        part = ytd[ytd["_supplier"] == name]
-        mar = margin_of(part)
-        mp = f"{100.0 * mar / r['rev']:.1f}%" if r["rev"] > 0 else "—"
-        rows.append(
-            "<tr>"
-            f"<td>{html_escape(str(name) or '—')}</td>"
-            f"<td class='num'>{fmt_int(int(r['orders']))}</td>"
-            f"<td class='num'>{fmt_int(int(r['lines']))}</td>"
-            f"<td class='num'>{fmt_money(float(r['rev']))}</td>"
-            f"<td class='num'>{fmt_money(mar)}</td>"
-            f"<td class='num'>{mp}</td>"
-            "</tr>"
-        )
-    return f"""
-<table class="data">
-  <thead><tr>
-    <th>Поставщик</th><th class="num">Заказы</th><th class="num">Поз.</th>
-    <th class="num">Выручка</th><th class="num">Маржа</th><th class="num">%</th>
-  </tr></thead>
-  <tbody>{''.join(rows)}</tbody>
-</table>"""
 
 
 def render_debtor(df: pd.DataFrame, as_of: date) -> str:
@@ -307,28 +264,10 @@ def render_debtor(df: pd.DataFrame, as_of: date) -> str:
     d = df[mask].copy()
     if d.empty:
         return "<p class='empty'>Открытой дебиторки нет</p>"
-    d["_age"] = d["_w"].map(
-        lambda w: (as_of - w).days if isinstance(w, date) else None
-    )
     total_bal = float(d["_bal"].sum())
-    total_sale = float(d["_sale"].sum())
-    age_counts = (
-        d["_age"]
-        .dropna()
-        .map(lambda x: age_bucket(int(x)))
-        .value_counts()
-        .reindex(["0–14 дн.", "15–30 дн.", "31–60 дн.", "61–90 дн.", "90+ дн."], fill_value=0)
-    )
-    chips = "".join(
-        f"<span class='chip'>{html_escape(k)} · {int(v)}</span>"
-        for k, v in age_counts.items()
-        if int(v) > 0
-    )
     d = d.sort_values(["_bal", "_w"], ascending=[False, True])
     rows = []
     for _, r in d.iterrows():
-        age = r["_age"]
-        age_s = f"{int(age)} дн." if age is not None else "—"
         w = r["_w"].isoformat() if isinstance(r["_w"], date) else "—"
         pay = html_escape(r["_paytype"]) if r["_paytype"] else "—"
         rows.append(
@@ -336,26 +275,22 @@ def render_debtor(df: pd.DataFrame, as_of: date) -> str:
             f"<td class='mono'>{html_escape(order_key(r['_invoice']))}</td>"
             f"<td class='mono'>{html_escape(str(r['_pn'] or '—'))}</td>"
             f"<td>{html_escape(str(r['_desc'] or '')[:60])}</td>"
-            f"<td>{html_escape(str(r['_status']))}</td>"
             f"<td>{w}</td>"
             f"<td class='num warn'>{fmt_money(float(r['_bal']))}</td>"
             f"<td class='num'>{fmt_money(float(r['_sale']))}</td>"
-            f"<td>{age_s}</td>"
             f"<td>{pay}</td>"
             "</tr>"
         )
     return f"""
 <div class="alert">
   <div><strong>{fmt_int(int(d['_invoice'].nunique()))}</strong> заказов ·
-       <strong>{fmt_int(len(d))}</strong> поз. ·
-       остаток <strong class="warn">{fmt_money(total_bal)}</strong>
-       (выручка позиций {fmt_money(total_sale)})</div>
-  <div class="chips">{chips}</div>
+       <strong>{fmt_int(len(d))}</strong> строк ·
+       остаток <strong class="warn">{fmt_money(total_bal)}</strong></div>
 </div>
 <table class="data compact">
   <thead><tr>
-    <th>Счёт</th><th>P/N</th><th>Описание</th><th>Status</th><th>W</th>
-    <th class="num">Остаток</th><th class="num">Sale</th><th>Возраст</th><th>Тип оплаты</th>
+    <th>Счёт</th><th>P/N</th><th>Описание</th><th>W</th>
+    <th class="num">Остаток</th><th class="num">Sale</th><th>Тип оплаты</th>
   </tr></thead>
   <tbody>{''.join(rows)}</tbody>
 </table>"""
@@ -365,33 +300,22 @@ def render_open(df: pd.DataFrame, as_of: date) -> str:
     ex = df["_status"].map(excluded_status)
     mask = df["_w"].isna() & ~ex
     o = df[mask].copy()
+    o = o[~o.apply(open_excluded_row, axis=1)]
+    # Только ROTABLE / EXPENDABLE в этом разделе.
+    o = o[o["_bucket"].isin([CAT_ROTABLE, CAT_EXPENDABLE])].copy()
     if o.empty:
         return "<p class='empty'>Открытых заказов в работе нет</p>"
     o["_age"] = o["_q"].map(
         lambda q: (as_of - q).days if isinstance(q, date) else None
     )
     total_sale = float(o["_sale"].sum())
-    status_bits = []
-    for st in OPEN_STATUS_ORDER:
-        part = o[o["_status"] == st]
-        if part.empty:
-            continue
-        status_bits.append(
-            f"<span class='chip'>{html_escape(st)} · {fmt_int(len(part))} · {fmt_money(float(part['_sale'].sum()))}</span>"
-        )
-    other = o[~o["_status"].isin(OPEN_STATUS_ORDER)]
-    if not other.empty:
-        for st, part in other.groupby("_status"):
-            status_bits.append(
-                f"<span class='chip'>{html_escape(str(st))} · {fmt_int(len(part))} · {fmt_money(float(part['_sale'].sum()))}</span>"
-            )
 
     blocks = []
-    ordered_statuses = list(OPEN_STATUS_ORDER) + [
-        s for s in o["_status"].unique() if s not in OPEN_STATUS_ORDER
-    ]
-    for st in ordered_statuses:
-        part = o[o["_status"] == st].sort_values(
+    for key, title in (
+        (CAT_ROTABLE, "ROTABLE (+GSE/KIT)"),
+        (CAT_EXPENDABLE, "EXPENDABLE (+consumable)"),
+    ):
+        part = o[o["_bucket"] == key].sort_values(
             by=["_q", "_sale"], ascending=[True, False], na_position="last"
         )
         if part.empty:
@@ -405,8 +329,6 @@ def render_open(df: pd.DataFrame, as_of: date) -> str:
                 f"<td class='mono'>{html_escape(order_key(r['_invoice']))}</td>"
                 f"<td class='mono'>{html_escape(str(r['_pn'] or '—'))}</td>"
                 f"<td>{html_escape(str(r['_desc'] or '')[:60])}</td>"
-                f"<td>{html_escape(str(r['_supplier'] or '—'))}</td>"
-                f"<td>{html_escape(str(r['_lead'] or '—'))}</td>"
                 f"<td>{q}</td>"
                 f"<td>{age}</td>"
                 f"<td class='num'>{fmt_money(float(r['_sale']))}</td>"
@@ -416,14 +338,14 @@ def render_open(df: pd.DataFrame, as_of: date) -> str:
             f"""
 <details class="block" open>
   <summary>
-    <span class="block-t">{html_escape(str(st))}</span>
+    <span class="block-t">{html_escape(title)}</span>
     <span class="block-m">{fmt_int(int(part['_invoice'].nunique()))} зак. ·
-      {fmt_int(len(part))} поз. · {fmt_money(float(part['_sale'].sum()))}</span>
+      {fmt_int(len(part))} стр. · {fmt_money(float(part['_sale'].sum()))}</span>
   </summary>
   <table class="data compact">
     <thead><tr>
-      <th>Счёт</th><th>P/N</th><th>Описание</th><th>Поставщик</th>
-      <th>Lead</th><th>Q</th><th>В работе</th><th class="num">Sale</th>
+      <th>Счёт</th><th>P/N</th><th>Описание</th>
+      <th>Q</th><th>В работе</th><th class="num">Sale</th>
     </tr></thead>
     <tbody>{''.join(rows)}</tbody>
   </table>
@@ -432,9 +354,8 @@ def render_open(df: pd.DataFrame, as_of: date) -> str:
     return f"""
 <div class="alert soft">
   <div><strong>{fmt_int(int(o['_invoice'].nunique()))}</strong> заказов ·
-       <strong>{fmt_int(len(o))}</strong> поз. ·
+       <strong>{fmt_int(len(o))}</strong> строк ·
        pipeline <strong>{fmt_money(total_sale)}</strong></div>
-  <div class="chips">{''.join(status_bits)}</div>
 </div>
 {''.join(blocks)}"""
 
@@ -447,24 +368,23 @@ def render_ytd_section(
     ytd: pd.DataFrame,
     year: int,
     date_col: str,
-    show_pay: bool,
+    opened: bool = True,
 ) -> str:
     k = kpi_block(ytd)
+    open_attr = " open" if opened else ""
     return f"""
-  <section class="section">
-    <div class="section-h">
-      <div class="section-t">{num}. {html_escape(title)}</div>
-      <div class="section-m">{html_escape(meta)}</div>
-    </div>
+  <details class="section"{open_attr}>
+    <summary class="section-h">
+      <span class="section-t">{num}. {html_escape(title)}</span>
+      <span class="section-m">{html_escape(meta)}</span>
+    </summary>
     <div class="section-b">
-      {render_kpi_cards(k, show_pay=show_pay)}
+      {render_kpi_cards(k)}
       {render_bucket_split(ytd)}
       <h3>По месяцам</h3>
       {render_month_table(ytd, year, date_col)}
-      <h3>Топ поставщиков</h3>
-      {render_suppliers(ytd)}
     </div>
-  </section>"""
+  </details>"""
 
 
 def render_html(b: pd.DataFrame, as_of: date, source_name: str) -> str:
@@ -528,18 +448,19 @@ h1 {{ color:#fff; font-size:28px; margin:0 0 8px; font-weight:700; position:rela
   background:#fff; border:1px solid var(--line); border-left:3px solid var(--accent);
   padding:14px 16px; margin-bottom:18px; font-size:13px; color:var(--brand); line-height:1.5;
 }}
-.section {{ background:#fff; border:1px solid var(--line); margin:0 0 16px; }}
-.section-h {{
-  padding:14px 16px; background:var(--soft-2); border-bottom:1px solid var(--line);
-  display:flex; flex-wrap:wrap; gap:8px 16px; align-items:baseline;
+details.section {{ background:#fff; border:1px solid var(--line); margin:0 0 16px; }}
+details.section > summary.section-h {{
+  padding:14px 16px; background:var(--soft-2); border-bottom:1px solid transparent;
+  display:flex; flex-wrap:wrap; gap:8px 16px; align-items:baseline; cursor:pointer; list-style:none;
 }}
+details.section[open] > summary.section-h {{ border-bottom-color:var(--line); }}
+details.section > summary.section-h::-webkit-details-marker {{ display:none; }}
 .section-t {{ font-size:17px; font-weight:700; color:var(--brand); }}
 .section-m {{ font-size:13px; color:var(--muted); }}
 .section-b {{ padding:16px; }}
-.kpi-grid {{
-  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin-bottom:16px;
+.kpi-grid.six, .kpi-grid {{
+  display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; margin-bottom:16px;
 }}
-.kpi-grid.six {{ grid-template-columns:repeat(6,minmax(0,1fr)); }}
 @media (max-width:1100px) {{
   .kpi-grid, .kpi-grid.six {{ grid-template-columns:repeat(3,minmax(0,1fr)); }}
 }}
@@ -601,10 +522,10 @@ details.block .data th, details.block .data td {{ padding-left:12px; padding-rig
     <strong>Продажи (YTD):</strong> дата взятия в работу <strong>Q</strong>.
     Без CANCEL / REFUND / SCRAP / LOST и без типа «Гарантийная поставка».<br/>
     <strong>Отгрузки (YTD):</strong> факт поставки <strong>W</strong> (как в еженедельных отчётах).<br/>
-    <strong>Срок STK:</strong> среднее W−Q, только складские (без lead time).
-    <strong>Оплата:</strong> среднее (дата оплаты клиентом − W), только случаи оплаты после отгрузки (≥&nbsp;0 дн.).<br/>
+    <strong>Срок поставки:</strong> среднее W−Q, только STK (без lead time).
+    <strong>Срок оплаты:</strong> среднее (дата оплаты клиентом − W), только уже оплаченные после отгрузки (≥&nbsp;0 дн.).<br/>
     <strong>Дебиторка:</strong> есть W и остаток к оплате клиентом &gt; 0.
-    <strong>В работе:</strong> нет даты W.
+    <strong>В работе:</strong> нет даты W; блоки ROTABLE / EXPENDABLE.
   </div>
 
   {render_ytd_section(
@@ -614,7 +535,7 @@ details.block .data th, details.block .data td {{ padding-left:12px; padding-rig
       ytd=sales,
       year=year,
       date_col="_q",
-      show_pay=False,
+      opened=True,
   )}
 
   {render_ytd_section(
@@ -624,28 +545,28 @@ details.block .data th, details.block .data td {{ padding-left:12px; padding-rig
       ytd=ships,
       year=year,
       date_col="_w",
-      show_pay=True,
+      opened=False,
   )}
 
-  <section class="section">
-    <div class="section-h">
-      <div class="section-t">3. Дебиторка</div>
-      <div class="section-m">отгружено, остаток к оплате клиентом</div>
-    </div>
+  <details class="section" open>
+    <summary class="section-h">
+      <span class="section-t">3. Дебиторка</span>
+      <span class="section-m">отгружено, остаток к оплате клиентом</span>
+    </summary>
     <div class="section-b">
       {render_debtor(b, as_of)}
     </div>
-  </section>
+  </details>
 
-  <section class="section">
-    <div class="section-h">
-      <div class="section-t">4. Заказы в работе</div>
-      <div class="section-m">без даты фактической поставки W</div>
-    </div>
+  <details class="section" open>
+    <summary class="section-h">
+      <span class="section-t">4. Заказы в работе</span>
+      <span class="section-m">без W · ROTABLE / EXPENDABLE</span>
+    </summary>
     <div class="section-b">
       {render_open(b, as_of)}
     </div>
-  </section>
+  </details>
 
   <p class="foot">Источник: {html_escape(source_name)}. Еженедельные отчёты выполненных заказов по-прежнему считаются только по W.</p>
 </div>
