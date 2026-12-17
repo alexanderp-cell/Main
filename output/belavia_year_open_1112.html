@@ -60,10 +60,16 @@ h1 { color:#fff; font-size:28px; margin:0 0 8px; font-weight:700; position:relat
 .kpi-grid {
   display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin-bottom:16px;
 }
-@media (max-width:900px) { .kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.kpi-grid.six { grid-template-columns:repeat(6,minmax(0,1fr)); }
+@media (max-width:1100px) {
+  .kpi-grid, .kpi-grid.six { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media (max-width:700px) {
+  .kpi-grid, .kpi-grid.six { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
 .kpi { background:var(--soft-2); border:1px solid var(--line); padding:12px 14px; }
 .kpi-l { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:700; }
-.kpi-v { font-size:22px; font-weight:700; color:var(--brand); margin-top:6px; }
+.kpi-v { font-size:20px; font-weight:700; color:var(--brand); margin-top:6px; }
 .kpi-s { font-size:13px; color:var(--muted); margin-left:8px; font-weight:600; }
 .split-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-bottom:16px; }
 @media (max-width:700px) { .split-grid { grid-template-columns:1fr; } }
@@ -113,25 +119,89 @@ details.block .data th, details.block .data td { padding-left:12px; padding-righ
   </header>
 
   <div class="rules">
-    <strong>Год:</strong> выполненные поставки по факту W; без CANCEL / REFUND / SCRAP / LOST;
-    без типа «Гарантийная поставка». WARRANTY на обычной продаже входит в итог.<br/>
-    <strong>Дебиторка:</strong> есть W и остаток к оплате клиентом &gt; 0.<br/>
-    <strong>В работе:</strong> нет даты W (ещё не отгружено клиенту по факту поставки).
+    <strong>Продажи (YTD):</strong> дата взятия в работу <strong>Q</strong>.
+    Без CANCEL / REFUND / SCRAP / LOST и без типа «Гарантийная поставка».<br/>
+    <strong>Отгрузки (YTD):</strong> факт поставки <strong>W</strong> (как в еженедельных отчётах).<br/>
+    <strong>Срок STK:</strong> среднее W−Q, только складские (без lead time).
+    <strong>Оплата:</strong> среднее (дата оплаты клиентом − W), только случаи оплаты после отгрузки (≥&nbsp;0 дн.).<br/>
+    <strong>Дебиторка:</strong> есть W и остаток к оплате клиентом &gt; 0.
+    <strong>В работе:</strong> нет даты W.
   </div>
 
+  
   <section class="section">
     <div class="section-h">
-      <div class="section-t">1. Итоги 2026</div>
-      <div class="section-m">YTD 01.01 → 11.12.2026</div>
+      <div class="section-t">1. YTD продажи · 2026</div>
+      <div class="section-m">по Q · 01.01 → 11.12.2026 · 161 зак. / 1 437 420</div>
     </div>
     <div class="section-b">
       
 <div class="kpi-grid">
+  <div class="kpi"><div class="kpi-l">Заказы</div><div class="kpi-v">161</div></div>
+  <div class="kpi"><div class="kpi-l">Позиции</div><div class="kpi-v">206</div></div>
+  <div class="kpi"><div class="kpi-l">Выручка</div><div class="kpi-v">1 437 420</div></div>
+  <div class="kpi"><div class="kpi-l">Маржа</div><div class="kpi-v">411 457<span class="kpi-s">28.6%</span></div></div>
+  <div class="kpi"><div class="kpi-l">Срок STK</div><div class="kpi-v">53.8 дн. · 159 поз.</div></div>
+  
+</div>
+      <div class="split-grid"><div class="split-card">
+  <div class="split-t">ROTABLE (+GSE/KIT)</div>
+  <div class="split-m">54 зак. · 59 поз.</div>
+  <div class="split-v">1 168 606</div>
+  <div class="split-s">маржа 339 902 · 29.1%</div>
+</div><div class="split-card">
+  <div class="split-t">EXPENDABLE (+consumable)</div>
+  <div class="split-m">108 зак. · 147 поз.</div>
+  <div class="split-v">268 814</div>
+  <div class="split-s">маржа 71 555 · 26.6%</div>
+</div></div>
+      <h3>По месяцам</h3>
+      
+<table class="data">
+  <thead><tr>
+    <th>Месяц 2026 (Q · взятие в работу)</th><th class="num">Заказы</th><th class="num">Поз.</th>
+    <th class="num">Выручка</th><th class="num">Маржа</th><th class="num">%</th>
+  </tr></thead>
+  <tbody><tr><td>Январь</td><td class='num'>6</td><td class='num'>7</td><td class='num'>131 256</td><td class='num'>33 600</td><td class='num'>25.6%</td></tr>
+<tr><td>Февраль</td><td class='num'>10</td><td class='num'>14</td><td class='num'>116 911</td><td class='num'>51 941</td><td class='num'>44.4%</td></tr>
+<tr><td>Март</td><td class='num'>10</td><td class='num'>10</td><td class='num'>79 920</td><td class='num'>21 970</td><td class='num'>27.5%</td></tr>
+<tr><td>Апрель</td><td class='num'>10</td><td class='num'>10</td><td class='num'>42 981</td><td class='num'>13 752</td><td class='num'>32.0%</td></tr>
+<tr><td>Май</td><td class='num'>17</td><td class='num'>17</td><td class='num'>256 712</td><td class='num'>59 127</td><td class='num'>23.0%</td></tr>
+<tr><td>Июнь</td><td class='num'>22</td><td class='num'>26</td><td class='num'>124 698</td><td class='num'>43 675</td><td class='num'>35.0%</td></tr>
+<tr><td>Июль</td><td class='num'>7</td><td class='num'>15</td><td class='num'>60 963</td><td class='num'>10 454</td><td class='num'>17.1%</td></tr>
+<tr><td>Август</td><td class='num'>21</td><td class='num'>37</td><td class='num'>359 840</td><td class='num'>88 695</td><td class='num'>24.6%</td></tr>
+<tr><td>Сентябрь</td><td class='num'>17</td><td class='num'>24</td><td class='num'>57 250</td><td class='num'>17 260</td><td class='num'>30.1%</td></tr>
+<tr><td>Октябрь</td><td class='num'>19</td><td class='num'>22</td><td class='num'>132 576</td><td class='num'>44 917</td><td class='num'>33.9%</td></tr>
+<tr><td>Ноябрь</td><td class='num'>18</td><td class='num'>20</td><td class='num'>67 432</td><td class='num'>22 688</td><td class='num'>33.6%</td></tr>
+<tr><td>Декабрь</td><td class='num'>4</td><td class='num'>4</td><td class='num'>6 880</td><td class='num'>3 377</td><td class='num'>49.1%</td></tr></tbody>
+</table>
+      <h3>Топ поставщиков</h3>
+      
+<table class="data">
+  <thead><tr>
+    <th>Поставщик</th><th class="num">Заказы</th><th class="num">Поз.</th>
+    <th class="num">Выручка</th><th class="num">Маржа</th><th class="num">%</th>
+  </tr></thead>
+  <tbody><tr><td>IBERIA</td><td class='num'>25</td><td class='num'>25</td><td class='num'>670 439</td><td class='num'>189 222</td><td class='num'>28.2%</td></tr><tr><td>JET TECHNIC</td><td class='num'>27</td><td class='num'>30</td><td class='num'>436 865</td><td class='num'>129 256</td><td class='num'>29.6%</td></tr><tr><td>LUFTHANSA</td><td class='num'>84</td><td class='num'>103</td><td class='num'>254 667</td><td class='num'>73 379</td><td class='num'>28.8%</td></tr><tr><td>BLUE OCEAN SOLUTIONS</td><td class='num'>31</td><td class='num'>43</td><td class='num'>53 349</td><td class='num'>15 420</td><td class='num'>28.9%</td></tr><tr><td>ФЭИ</td><td class='num'>4</td><td class='num'>4</td><td class='num'>17 400</td><td class='num'>3 137</td><td class='num'>18.0%</td></tr><tr><td>AERO 24/7</td><td class='num'>1</td><td class='num'>1</td><td class='num'>4 700</td><td class='num'>1 043</td><td class='num'>22.2%</td></tr></tbody>
+</table>
+    </div>
+  </section>
+
+  
+  <section class="section">
+    <div class="section-h">
+      <div class="section-t">2. YTD отгрузки · 2026</div>
+      <div class="section-m">по W · 01.01 → 11.12.2026 · оплата 26.4 дн.</div>
+    </div>
+    <div class="section-b">
+      
+<div class="kpi-grid six">
   <div class="kpi"><div class="kpi-l">Заказы</div><div class="kpi-v">148</div></div>
   <div class="kpi"><div class="kpi-l">Позиции</div><div class="kpi-v">192</div></div>
   <div class="kpi"><div class="kpi-l">Выручка</div><div class="kpi-v">1 617 911</div></div>
   <div class="kpi"><div class="kpi-l">Маржа</div><div class="kpi-v">456 162<span class="kpi-s">28.2%</span></div></div>
   <div class="kpi"><div class="kpi-l">Срок STK</div><div class="kpi-v">64.2 дн. · 182 поз.</div></div>
+  <div class="kpi"><div class="kpi-l">Оплата W→клиент</div><div class="kpi-v">26.4 дн. · 168 поз.</div></div>
 </div>
       <div class="split-grid"><div class="split-card">
   <div class="split-t">ROTABLE (+GSE/KIT)</div>
@@ -148,7 +218,7 @@ details.block .data th, details.block .data td { padding-left:12px; padding-righ
       
 <table class="data">
   <thead><tr>
-    <th>Месяц 2026</th><th class="num">Заказы</th><th class="num">Поз.</th>
+    <th>Месяц 2026 (W · отгрузка)</th><th class="num">Заказы</th><th class="num">Поз.</th>
     <th class="num">Выручка</th><th class="num">Маржа</th><th class="num">%</th>
   </tr></thead>
   <tbody><tr><td>Январь</td><td class='num'>1</td><td class='num'>1</td><td class='num'>109 700</td><td class='num'>31 523</td><td class='num'>28.7%</td></tr>
@@ -178,7 +248,7 @@ details.block .data th, details.block .data td { padding-left:12px; padding-righ
 
   <section class="section">
     <div class="section-h">
-      <div class="section-t">2. Дебиторка</div>
+      <div class="section-t">3. Дебиторка</div>
       <div class="section-m">отгружено, остаток к оплате клиентом</div>
     </div>
     <div class="section-b">
@@ -202,7 +272,7 @@ details.block .data th, details.block .data td { padding-left:12px; padding-righ
 
   <section class="section">
     <div class="section-h">
-      <div class="section-t">3. Заказы в работе</div>
+      <div class="section-t">4. Заказы в работе</div>
       <div class="section-m">без даты фактической поставки W</div>
     </div>
     <div class="section-b">
@@ -288,7 +358,7 @@ TRANSDUCER UNIT</td><td>LUFTHANSA</td><td>STK</td><td>2026-11-02</td><td>39 дн
     </div>
   </section>
 
-  <p class="foot">Источник: ТАЗ 11.12.2026.xlsx. Правило сроков: среднее W−Q только по STK.</p>
+  <p class="foot">Источник: ТАЗ 11.12.2026.xlsx. Еженедельные отчёты выполненных заказов по-прежнему считаются только по W.</p>
 </div>
 </body>
 </html>
