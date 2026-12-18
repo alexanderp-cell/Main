@@ -1044,7 +1044,7 @@ def render_html(
 """
         )
 
-    img_bg = data_uri("qantas-a380.jpg")
+    img_bg = data_uri("lufthansa-b747.jpg")
     new_perms_n = len(new_perms)
     new_perms_block = f"""
 <details class="group new-perms-group" id="new-perms">
@@ -1323,7 +1323,7 @@ tbody tr:hover {{ background:#f5faf0; }}
 
   <div class="footer">
     Источники: ТАЗ · Брокерские заявки (Списки на МПТ) · Перечни зап. частей 0% НДС (ФЭИ/ЛР/МЕТЕОР 2025–2026).
-    Self-contained HTML · фон: Qantas Airbus A380-800 (MEL, Phil Vabre), Wikimedia Commons · открывается локально без интернета.
+    Self-contained HTML · фон: Lufthansa Boeing 747-8 (D-ABYT), Wikimedia Commons · открывается локально без интернета.
   </div>
 </div>
 <script>

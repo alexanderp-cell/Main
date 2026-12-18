@@ -14,5 +14,5 @@ Standing rule for every new weekly MPT HTML report:
    `data_uri(...)` in `generate_mpt_delay_report.py`, and ship a cache-busting
    copy like `output/mpt_delay_<date>_<tag>.html`.
 
-Current example: Qantas Airbus A380-800 (MEL, Phil Vabre) — clear side view.
-Previous: China Southern A330-300 (B-5917).
+Current example: Lufthansa Boeing 747-8 (D-ABYT, Masahiro TAKAGI) — clear airborne view.
+Previous: Qantas Airbus A380-800 (MEL, Phil Vabre).
