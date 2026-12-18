@@ -15,6 +15,8 @@
 
 Разделы отчёта — по клиентам; внутри клиента заказы от ранних к свежим.
 Исключение: действующее МПТ в Перечне (≤1 год от даты получения) И в ТАЗ «Есть МПТ» → не кладём.
+Также без МПТ: CPT + код аэропорта в примечании (CPT DXB, CPT PEK, …),
+Utair DAT MOW / DAT TEHRAN, АК Сибирь / S7 Engineering DAP MOW.
 Действующее МПТ в столбце «Списки по МПТ» показывается как «ЕСТЬ МПТ» (заявка не важна).
 «Закупка на склад» — в общем отчёте с пометкой.
 
@@ -181,6 +183,15 @@ def utair_no_mpt_needed(comment: Any) -> bool:
 
 DAP_MOW_CLIENTS = {"ак сибирь", "сибирь", "s7 engineering"}
 
+# CPT + IATA (CPT DXB, CPT PEK, …) — Incoterms и точка передачи, МПТ не нужен.
+_CPT_TRANSFER_RE = re.compile(r"\bCPT\s+[A-Z]{3}\b")
+
+
+def comment_has_cpt_transfer(comment: Any) -> bool:
+    """CPT DXB / CPT PEK и т.п. — передача вне РФ, МПТ не требуется."""
+    s = re.sub(r"\s+", " ", norm_text(comment).upper())
+    return _CPT_TRANSFER_RE.search(s) is not None
+
 
 def comment_has_dap_mow(comment: Any) -> bool:
     """DAP MOW / DAP Москва — МПТ не требуется."""
@@ -189,6 +200,8 @@ def comment_has_dap_mow(comment: Any) -> bool:
 
 
 def no_mpt_needed(client: str, comment: Any) -> bool:
+    if comment_has_cpt_transfer(comment):
+        return True
     if client == "Utair" and utair_no_mpt_needed(comment):
         return True
     if client.casefold() in DAP_MOW_CLIENTS and comment_has_dap_mow(comment):
@@ -1253,7 +1266,7 @@ tbody tr:hover {{ background:#f5faf0; }}
       <div class="sub">
         Срез {report_date.strftime('%d.%m.%Y')} · Category ROTABLE · Status 1/2/6 · заказ &gt;7 дн. · без Белавиа ·
         одна тревога на заказ · разделы по клиентам · внутри — от ранних к свежим ·
-        Utair DAT MOW / DAT TEHRAN и АК Сибирь / S7 Engineering DAP MOW исключены (МПТ не нужен)
+        CPT DXB/PEK…, Utair DAT MOW / DAT TEHRAN и АК Сибирь / S7 Engineering DAP MOW исключены (МПТ не нужен)
       </div>
       <div class="hero-actions">
         <a class="hero-btn jump" href="#new-perms" data-target="new-perms">
