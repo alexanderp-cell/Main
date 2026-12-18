@@ -615,12 +615,12 @@ def main() -> None:
     parser.add_argument(
         "--taz",
         type=Path,
-        default=Path("/tmp/taz_history/ТАЗ 11.12.2026.xlsx"),
+        default=Path("/tmp/taz_history/ТАЗ 18.12.2026.xlsx"),
     )
     parser.add_argument(
         "--out",
         type=Path,
-        default=Path("output/belavia_year_open_1112.html"),
+        default=Path("output/belavia_year_open_1812.html"),
     )
     args = parser.parse_args()
     generate(args.taz, args.out)
