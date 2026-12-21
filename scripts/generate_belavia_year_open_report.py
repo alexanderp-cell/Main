@@ -649,113 +649,154 @@ def render_text_summary(b: pd.DataFrame, as_of: date, source_name: str) -> str:
     return "\n".join(parts)
 
 
-def _docx_add_kpi_para(doc, text: str) -> None:
-    p = doc.add_paragraph(text)
-    p.paragraph_format.space_after = 0
-
-
-def _docx_bucket_block(doc, title: str, part: pd.DataFrame) -> None:
-    from docx.shared import RGBColor
-
-    k = kpi_block(part) if not part.empty else {
-        "orders": 0, "lines": 0, "revenue": 0.0, "margin": 0.0,
-        "margin_pct": None, "lead_avg": None, "lead_n": 0,
-        "pay_avg": None, "pay_n": 0,
+def _kpi_lines(df: pd.DataFrame) -> list[str]:
+    k = kpi_block(df) if not df.empty else {
+        "orders": 0, "revenue": 0.0, "margin": 0.0, "margin_pct": None,
+        "lead_avg": None, "pay_avg": None,
     }
     mp = f"{k['margin_pct']:.1f}%" if k["margin_pct"] is not None else "—"
     lead = f"{fmt_days(k['lead_avg'])} дн." if k["lead_avg"] is not None else "—"
     pay = f"{fmt_days(k['pay_avg'])} дн." if k["pay_avg"] is not None else "—"
-    h = doc.add_heading(title, level=2)
-    for run in h.runs:
-        run.font.color.rgb = RGBColor(0x02, 0x2F, 0x40)
-    _docx_add_kpi_para(doc, f"Заказы: {fmt_int(k['orders'])}")
-    _docx_add_kpi_para(doc, f"Выручка: {money_usd(k['revenue'])}")
-    _docx_add_kpi_para(doc, f"Маржа: {money_usd(k['margin'])} ({mp})")
-    _docx_add_kpi_para(doc, f"Срок поставки (STK): {lead}")
-    _docx_add_kpi_para(doc, f"Срок оплаты: {pay}")
+    return [
+        f"Заказы: {fmt_int(k['orders'])}",
+        f"Выручка: {money_usd(k['revenue'])}",
+        f"Маржа: {money_usd(k['margin'])} ({mp})",
+        f"Срок поставки (STK): {lead}",
+        f"Срок оплаты: {pay}",
+    ]
 
 
-def _docx_open_items(doc, b: pd.DataFrame, as_of: date) -> None:
-    from docx.shared import RGBColor
+def _total_lines(df: pd.DataFrame) -> list[str]:
+    k = kpi_block(df)
+    mp = f"{k['margin_pct']:.1f}%" if k["margin_pct"] is not None else "—"
+    return [
+        f"Итого заказы: {fmt_int(k['orders'])}",
+        f"Итого выручка: {money_usd(k['revenue'])}",
+        f"Итого маржа: {money_usd(k['margin'])} ({mp})",
+    ]
 
+
+def _laminate_note(df: pd.DataFrame) -> str | None:
+    """Примечание как в ручной правке: крупный decorative laminate."""
+    if "QTY IN PO" not in df.columns:
+        return None
+    lam = df[
+        df["_pn"].astype(str).str.contains("401U3500-54299", na=False)
+        | df["_desc"].astype(str).str.upper().str.contains("DECORATIVE LAMINATE", na=False)
+    ]
+    if lam.empty:
+        return None
+    sale = float(lam["_sale"].sum())
+    qty = parse_numeric(lam.iloc[0]["QTY IN PO"])
+    qty_s = f"{int(qty)}ea" if qty is not None else "—"
+    return f"Из них\t{money_usd(sale)} – заказ decorative laminate, {qty_s}"
+
+
+def _open_item_lines(b: pd.DataFrame, as_of: date) -> list[tuple[str, bool]]:
+    """Строки для конца блока 2026: (text, is_heading)."""
     ex = b["_status"].map(excluded_status)
     debtor = b[b["_w"].notna() & ~ex & (b["_bal"] > 0.5)]
     open_df = b[b["_w"].isna() & ~ex].copy()
     open_df = open_df[~open_df.apply(open_excluded_row, axis=1)]
     open_df = open_df[open_df["_bucket"].isin([CAT_ROTABLE, CAT_EXPENDABLE])]
-
-    h1 = doc.add_heading("Ожидаем оплату", level=2)
-    for run in h1.runs:
-        run.font.color.rgb = RGBColor(0xB4, 0x23, 0x18)
-    _docx_add_kpi_para(
-        doc,
-        f"{fmt_int(int(debtor['_invoice'].nunique()) if not debtor.empty else 0)} зак. · "
-        f"остаток {money_usd(float(debtor['_bal'].sum()) if not debtor.empty else 0.0)}",
-    )
-    if not debtor.empty:
-        top = debtor.sort_values("_bal", ascending=False).head(8)
-        for _, r in top.iterrows():
-            _docx_add_kpi_para(
-                doc,
-                f"· {order_key(r['_invoice'])} · {str(r['_pn'] or '—')} · "
-                f"{money_usd(float(r['_bal']))}",
-            )
-
-    h2 = doc.add_heading("Заказы в работе", level=2)
-    for run in h2.runs:
-        run.font.color.rgb = RGBColor(0x5A, 0x3A, 0x18)
-    _docx_add_kpi_para(
-        doc,
-        f"{fmt_int(int(open_df['_invoice'].nunique()) if not open_df.empty else 0)} зак. · "
-        f"сумма {money_usd(float(open_df['_sale'].sum()) if not open_df.empty else 0.0)}",
-    )
+    lines: list[tuple[str, bool]] = [
+        ("Ожидаем оплату", True),
+        (
+            f"{fmt_int(int(debtor['_invoice'].nunique()) if not debtor.empty else 0)} зак. · "
+            f"остаток {money_usd(float(debtor['_bal'].sum()) if not debtor.empty else 0.0)}",
+            False,
+        ),
+        ("Заказы в работе", True),
+        (
+            f"{fmt_int(int(open_df['_invoice'].nunique()) if not open_df.empty else 0)} зак. · "
+            f"сумма {money_usd(float(open_df['_sale'].sum()) if not open_df.empty else 0.0)}",
+            False,
+        ),
+    ]
     if not open_df.empty:
-        for key, title in (
-            (CAT_ROTABLE, "ROTABLE"),
-            (CAT_EXPENDABLE, "EXPENDABLE"),
-        ):
+        for key, title in ((CAT_ROTABLE, "ROTABLE"), (CAT_EXPENDABLE, "EXPENDABLE")):
             part = open_df[open_df["_bucket"] == key]
             if part.empty:
                 continue
-            _docx_add_kpi_para(
-                doc,
-                f"{title}: {fmt_int(int(part['_invoice'].nunique()))} зак. · "
-                f"{money_usd(float(part['_sale'].sum()))}",
+            lines.append(
+                (
+                    f"{title}: {fmt_int(int(part['_invoice'].nunique()))} зак. · "
+                    f"{money_usd(float(part['_sale'].sum()))}",
+                    False,
+                )
             )
+    return lines
 
 
-def _docx_year_section(
-    doc,
+def _fill_year_cell(
+    cell,
     *,
     title: str,
-    period: str,
     df: pd.DataFrame,
-    open_items: tuple[pd.DataFrame, date] | None = None,
+    open_lines: list[tuple[str, bool]] | None = None,
+    footer_note: str | None = None,
 ) -> None:
-    from docx.shared import RGBColor
+    from docx.shared import Pt, RGBColor
+    from docx.oxml.ns import qn
 
-    h = doc.add_heading(title, level=1)
-    for run in h.runs:
-        run.font.color.rgb = RGBColor(0x02, 0x2F, 0x40)
-    doc.add_paragraph(f"Период: {period} · ось: дата взятия в работу")
-    k = kpi_block(df)
-    mp = f"{k['margin_pct']:.1f}%" if k["margin_pct"] is not None else "—"
-    _docx_add_kpi_para(doc, f"Итого заказы: {fmt_int(k['orders'])}")
-    _docx_add_kpi_para(doc, f"Итого выручка: {money_usd(k['revenue'])}")
-    _docx_add_kpi_para(doc, f"Итого маржа: {money_usd(k['margin'])} ({mp})")
-    doc.add_paragraph("")
-    _docx_bucket_block(doc, "ROTABLE (+GSE/KIT)", df[df["_bucket"] == CAT_ROTABLE])
-    _docx_bucket_block(
-        doc, "EXPENDABLE (+consumable)", df[df["_bucket"] == CAT_EXPENDABLE]
-    )
-    if open_items is not None:
-        full_df, as_of = open_items
-        _docx_open_items(doc, full_df, as_of)
+    cell.text = ""
+    # title
+    p = cell.paragraphs[0]
+    p.paragraph_format.space_after = Pt(4)
+    p.paragraph_format.space_before = Pt(0)
+    run = p.add_run(title)
+    run.bold = True
+    run.font.size = Pt(12)
+    run.font.color.rgb = RGBColor(0x02, 0x2F, 0x40)
+    run.font.name = "Calibri"
+
+    def add_line(text: str, *, heading: bool = False, size: float = 9) -> None:
+        para = cell.add_paragraph()
+        para.paragraph_format.space_after = Pt(1)
+        para.paragraph_format.space_before = Pt(1 if heading else 0)
+        r = para.add_run(text)
+        r.bold = heading
+        r.font.size = Pt(size)
+        r.font.name = "Calibri"
+        if heading:
+            r.font.color.rgb = RGBColor(0x02, 0x2F, 0x40)
+
+    for line in _total_lines(df):
+        add_line(line, size=9.5)
+    add_line("")
+    add_line("ROTABLE (+GSE/KIT)", heading=True, size=10)
+    for line in _kpi_lines(df[df["_bucket"] == CAT_ROTABLE]):
+        add_line(line)
+    add_line("")
+    add_line("EXPENDABLE (+consumable)", heading=True, size=10)
+    for line in _kpi_lines(df[df["_bucket"] == CAT_EXPENDABLE]):
+        add_line(line)
+    if footer_note:
+        add_line(footer_note, size=8.5)
+    if open_lines:
+        add_line("")
+        for text, is_h in open_lines:
+            add_line(text, heading=is_h, size=10 if is_h else 9)
+
+    # cell vertical top
+    tc = cell._tc
+    tc_pr = tc.get_or_add_tcPr()
+    v_align = tc_pr.find(qn("w:vAlign"))
+    if v_align is None:
+        from docx.oxml import OxmlElement
+
+        v_align = OxmlElement("w:vAlign")
+        tc_pr.append(v_align)
+    v_align.set(qn("w:val"), "top")
 
 
 def render_docx_summary(b: pd.DataFrame, as_of: date, source_name: str, path: Path) -> None:
+    """Одна страница: 2025 | 2026 столбцами (контент как в ручной правке)."""
     from docx import Document
-    from docx.shared import Pt, RGBColor
+    from docx.shared import Pt, RGBColor, Cm
+    from docx.enum.table import WD_TABLE_ALIGNMENT
+    from docx.oxml.ns import qn
+    from docx.oxml import OxmlElement
 
     year = as_of.year
     prior = year - 1
@@ -763,31 +804,74 @@ def render_docx_summary(b: pd.DataFrame, as_of: date, source_name: str, path: Pa
     prev = b[sales_mask(b, date(prior, 1, 1), date(prior, 12, 31))].copy()
 
     doc = Document()
+    section = doc.sections[0]
+    section.page_width = Cm(21.0)
+    section.page_height = Cm(29.7)
+    section.left_margin = Cm(1.2)
+    section.right_margin = Cm(1.2)
+    section.top_margin = Cm(1.0)
+    section.bottom_margin = Cm(1.0)
+
     style = doc.styles["Normal"]
     style.font.name = "Calibri"
-    style.font.size = Pt(11)
+    style.font.size = Pt(9)
 
-    title = doc.add_heading("FASTAIR — Белавиа · сводка", level=0)
-    for run in title.runs:
-        run.font.color.rgb = RGBColor(0x02, 0x2F, 0x40)
-    doc.add_paragraph(f"Срез: {source_name}")
-    doc.add_paragraph(f"На дату: {as_of.strftime('%d.%m.%Y')}")
-    doc.add_paragraph("Итоги — по дате взятия в работу. В блоке 2026 в конце: ожидаем оплату и заказы в работе.")
+    title = doc.add_paragraph()
+    title.paragraph_format.space_after = Pt(6)
+    run = title.add_run("FASTAIR — Белавиа · сводка")
+    run.bold = True
+    run.font.size = Pt(16)
+    run.font.color.rgb = RGBColor(0x02, 0x2F, 0x40)
+    run.font.name = "Calibri"
 
-    _docx_year_section(
-        doc,
-        title=f"{year} · с начала года",
-        period=f"01.01.{year} → {as_of.strftime('%d.%m.%Y')}",
-        df=cur,
-        open_items=(b, as_of),
-    )
-    _docx_year_section(
-        doc,
+    table = doc.add_table(rows=1, cols=2)
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    table.autofit = True
+    # full width, no grid borders
+    tbl = table._tbl
+    tbl_pr = tbl.tblPr if tbl.tblPr is not None else OxmlElement("w:tblPr")
+    width = OxmlElement("w:tblW")
+    width.set(qn("w:w"), "5000")
+    width.set(qn("w:type"), "pct")
+    tbl_pr.append(width)
+    borders = OxmlElement("w:tblBorders")
+    for edge in ("top", "left", "bottom", "right", "insideH", "insideV"):
+        bdr = OxmlElement(f"w:{edge}")
+        bdr.set(qn("w:val"), "nil")
+        bdr.set(qn("w:sz"), "0")
+        bdr.set(qn("w:space"), "0")
+        bdr.set(qn("w:color"), "auto")
+        borders.append(bdr)
+    tbl_pr.append(borders)
+
+    left, right = table.rows[0].cells
+    # chronological: 2025 left, 2026 right
+    note = _laminate_note(prev)
+    _fill_year_cell(
+        left,
         title=f"{prior} · полный год",
-        period=f"01.01.{prior} → 31.12.{prior}",
         df=prev,
-        open_items=None,
+        open_lines=None,
+        footer_note=note,
     )
+    _fill_year_cell(
+        right,
+        title=f"{year} · с начала года",
+        df=cur,
+        open_lines=_open_item_lines(b, as_of),
+        footer_note=None,
+    )
+
+    # thin vertical gap via cell margins
+    for cell in (left, right):
+        tc_pr = cell._tc.get_or_add_tcPr()
+        mar = OxmlElement("w:tcMar")
+        for edge, val in (("left", "80"), ("right", "80"), ("top", "40"), ("bottom", "40")):
+            node = OxmlElement(f"w:{edge}")
+            node.set(qn("w:w"), val)
+            node.set(qn("w:type"), "dxa")
+            mar.append(node)
+        tc_pr.append(mar)
 
     path.parent.mkdir(parents=True, exist_ok=True)
     doc.save(path)
