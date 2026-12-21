@@ -5,8 +5,8 @@
   · Итоги года — только по дате взятия в работу Q (текущий YTD и прошлый полный год);
   · срок оплаты — среднее (дата оплаты клиентом − W), только ≥ 0;
   · срок поставки STK — среднее W−Q, без lead-time заказов;
-  · Дебиторка: есть W, остаток к оплате клиентом > 0;
-  · В работе: нет W.
+  · Ожидаем оплату: есть W, остаток к оплате клиентом > 0;
+  · Заказы в работе: нет W.
 Дополнительно пишет текстовую сводку главных показателей за 2 года.
 Еженедельные category-отчёты не меняем.
 """
@@ -268,7 +268,7 @@ def render_debtor(df: pd.DataFrame, as_of: date) -> str:
     mask = df["_w"].notna() & ~ex & (df["_bal"] > 0.5)
     d = df[mask].copy()
     if d.empty:
-        return "<p class='empty'>Открытой дебиторки нет</p>"
+        return "<p class='empty'>Заказов с ожиданием оплаты нет</p>"
     total_bal = float(d["_bal"].sum())
     d["_since_ship"] = d["_w"].map(
         lambda w: (as_of - w).days if isinstance(w, date) else None
@@ -540,19 +540,23 @@ details.block .data th, details.block .data td {{ padding-left:12px; padding-rig
     <strong>Срок поставки:</strong> среднее число дней от взятия в работу до отгрузки, только складские заказы (STK, без lead time).
     <strong>Срок оплаты:</strong> среднее число дней от отгрузки до оплаты клиентом; только уже оплаченные после отгрузки (≥&nbsp;0 дн.).<br/>
     <strong>Итоги {prior_year}:</strong> полный календарный год (01.01–31.12), по дате взятия в работу.<br/>
-    <strong>Дебиторка:</strong> есть дата отгрузки и остаток к оплате клиентом &gt; 0.
-    <strong>В работе:</strong> нет даты отгрузки; блоки ROTABLE / EXPENDABLE.
+    <strong>Ожидаем оплату:</strong> есть дата отгрузки и остаток к оплате клиентом &gt; 0.
+    <strong>Заказы в работе:</strong> нет даты отгрузки; блоки ROTABLE / EXPENDABLE.
   </div>
 
-  {render_ytd_section(
-      num=1,
-      title=f"Продажи с начала {year}",
-      meta=f"по дате взятия в работу · 01.01 → {as_of.strftime('%d.%m.%Y')} · {fmt_int(k_sales['orders'])} зак. / {money_usd(k_sales['revenue'])}",
-      ytd=sales,
-      year=year,
-      date_col="_q",
-      opened=True,
-  )}
+  <details class="section" open>
+    <summary class="section-h">
+      <span class="section-t">1. Продажи с начала {year}</span>
+      <span class="section-m">по дате взятия в работу · 01.01 → {as_of.strftime('%d.%m.%Y')} · {fmt_int(k_sales['orders'])} зак. / {money_usd(k_sales['revenue'])}</span>
+    </summary>
+    <div class="section-b">
+      {render_ytd_body(sales, year, "_q")}
+      <h3>Ожидаем оплату</h3>
+      {render_debtor(b, as_of)}
+      <h3>Заказы в работе</h3>
+      {render_open(b, as_of)}
+    </div>
+  </details>
 
   {render_ytd_section(
       num=2,
@@ -563,26 +567,6 @@ details.block .data th, details.block .data td {{ padding-left:12px; padding-rig
       date_col="_q",
       opened=False,
   )}
-
-  <details class="section" open>
-    <summary class="section-h">
-      <span class="section-t">3. Дебиторка</span>
-      <span class="section-m">отгружено, остаток к оплате клиентом, $</span>
-    </summary>
-    <div class="section-b">
-      {render_debtor(b, as_of)}
-    </div>
-  </details>
-
-  <details class="section" open>
-    <summary class="section-h">
-      <span class="section-t">4. Заказы в работе</span>
-      <span class="section-m">без даты отгрузки · ROTABLE / EXPENDABLE · $</span>
-    </summary>
-    <div class="section-b">
-      {render_open(b, as_of)}
-    </div>
-  </details>
 
   <p class="foot">Источник: {html_escape(source_name)}. Итоги в этом отчёте — по дате взятия в работу.</p>
 </div>
@@ -618,50 +602,6 @@ def _year_block_text(title: str, period: str, df: pd.DataFrame, k: dict) -> str:
     return "\n".join(lines)
 
 
-LARGE_DEAL_USD = 50_000.0
-
-
-def order_deals(df: pd.DataFrame) -> pd.DataFrame:
-    """Агрегат по счёту: выручка, маржа, категория, описание."""
-    if df.empty:
-        return pd.DataFrame(
-            columns=[
-                "_invoice",
-                "sale",
-                "margin",
-                "lines",
-                "bucket",
-                "pn",
-                "desc",
-                "q",
-            ]
-        )
-    rows = []
-    for inv, part in df.groupby("_invoice", dropna=False):
-        sale = float(part["_sale"].sum())
-        margin = margin_of(part)
-        # доминирующая категория по выручке
-        by_b = part.groupby("_bucket")["_sale"].sum().sort_values(ascending=False)
-        bucket = str(by_b.index[0]) if len(by_b) else "—"
-        top = part.sort_values("_sale", ascending=False).iloc[0]
-        q = part["_q"].dropna()
-        q0 = min(q) if len(q) else None
-        rows.append(
-            {
-                "_invoice": order_key(inv),
-                "sale": sale,
-                "margin": margin,
-                "lines": int(len(part)),
-                "bucket": bucket,
-                "pn": str(top["_pn"] or "—"),
-                "desc": str(top["_desc"] or "—")[:80].replace("\n", " "),
-                "q": q0.isoformat() if isinstance(q0, date) else "—",
-            }
-        )
-    out = pd.DataFrame(rows)
-    return out.sort_values("sale", ascending=False)
-
-
 def render_text_summary(b: pd.DataFrame, as_of: date, source_name: str) -> str:
     year = as_of.year
     prior = year - 1
@@ -695,29 +635,18 @@ def render_text_summary(b: pd.DataFrame, as_of: date, source_name: str) -> str:
             kp,
         ),
         "",
-        "=== Открытые вопросы ===",
+        f"=== В конце {year} ===",
         (
-            f"Дебиторка: {fmt_int(int(debtor['_invoice'].nunique()))} зак. · "
+            f"Ожидаем оплату: {fmt_int(int(debtor['_invoice'].nunique()))} зак. · "
             f"остаток {money_usd(float(debtor['_bal'].sum()))}"
         ),
         (
-            f"В работе: {fmt_int(int(open_df['_invoice'].nunique()))} зак. · "
+            f"Заказы в работе: {fmt_int(int(open_df['_invoice'].nunique()))} зак. · "
             f"сумма {money_usd(float(open_df['_sale'].sum()))}"
         ),
         "",
     ]
     return "\n".join(parts)
-
-
-def _docx_set_cell_shading(cell, fill_hex: str) -> None:
-    from docx.oxml.ns import qn
-    from docx.oxml import OxmlElement
-
-    tc_pr = cell._tc.get_or_add_tcPr()
-    shd = OxmlElement("w:shd")
-    shd.set(qn("w:fill"), fill_hex)
-    shd.set(qn("w:val"), "clear")
-    tc_pr.append(shd)
 
 
 def _docx_add_kpi_para(doc, text: str) -> None:
@@ -726,8 +655,7 @@ def _docx_add_kpi_para(doc, text: str) -> None:
 
 
 def _docx_bucket_block(doc, title: str, part: pd.DataFrame) -> None:
-    from docx.shared import Pt, RGBColor
-    from docx.enum.text import WD_COLOR_INDEX
+    from docx.shared import RGBColor
 
     k = kpi_block(part) if not part.empty else {
         "orders": 0, "lines": 0, "revenue": 0.0, "margin": 0.0,
@@ -747,65 +675,53 @@ def _docx_bucket_block(doc, title: str, part: pd.DataFrame) -> None:
     _docx_add_kpi_para(doc, f"Срок оплаты: {pay}")
 
 
-def _docx_large_deals(doc, df: pd.DataFrame, threshold: float = LARGE_DEAL_USD) -> None:
-    from docx.shared import Pt, RGBColor, Cm
-    from docx.enum.text import WD_COLOR_INDEX
-    from docx.oxml.ns import qn
-    from docx.oxml import OxmlElement
+def _docx_open_items(doc, b: pd.DataFrame, as_of: date) -> None:
+    from docx.shared import RGBColor
 
-    deals = order_deals(df)
-    large = deals[deals["sale"] >= threshold]
-    h = doc.add_heading(
-        f"Крупные сделки (≥ {money_usd(threshold)})", level=2
+    ex = b["_status"].map(excluded_status)
+    debtor = b[b["_w"].notna() & ~ex & (b["_bal"] > 0.5)]
+    open_df = b[b["_w"].isna() & ~ex].copy()
+    open_df = open_df[~open_df.apply(open_excluded_row, axis=1)]
+    open_df = open_df[open_df["_bucket"].isin([CAT_ROTABLE, CAT_EXPENDABLE])]
+
+    h1 = doc.add_heading("Ожидаем оплату", level=2)
+    for run in h1.runs:
+        run.font.color.rgb = RGBColor(0xB4, 0x23, 0x18)
+    _docx_add_kpi_para(
+        doc,
+        f"{fmt_int(int(debtor['_invoice'].nunique()) if not debtor.empty else 0)} зак. · "
+        f"остаток {money_usd(float(debtor['_bal'].sum()) if not debtor.empty else 0.0)}",
     )
-    for run in h.runs:
-        run.font.color.rgb = RGBColor(0xFE, 0x62, 0x1D)
-        run.font.highlight_color = WD_COLOR_INDEX.YELLOW
+    if not debtor.empty:
+        top = debtor.sort_values("_bal", ascending=False).head(8)
+        for _, r in top.iterrows():
+            _docx_add_kpi_para(
+                doc,
+                f"· {order_key(r['_invoice'])} · {str(r['_pn'] or '—')} · "
+                f"{money_usd(float(r['_bal']))}",
+            )
 
-    if large.empty:
-        doc.add_paragraph("Крупных сделок нет.")
-        return
-
-    for bucket, title in (
-        (CAT_ROTABLE, "ROTABLE"),
-        (CAT_EXPENDABLE, "EXPENDABLE"),
-    ):
-        part = large[large["bucket"] == bucket]
-        if part.empty:
-            continue
-        sub = doc.add_heading(title, level=3)
-        for run in sub.runs:
-            run.font.highlight_color = WD_COLOR_INDEX.YELLOW
-        table = doc.add_table(rows=1, cols=6)
-        table.style = "Table Grid"
-        hdr = table.rows[0].cells
-        headers = ["Счёт", "Дата Q", "P/N", "Описание", "Выручка", "Маржа"]
-        for i, name in enumerate(headers):
-            hdr[i].text = name
-            _docx_set_cell_shading(hdr[i], "FE621D")
-            for p in hdr[i].paragraphs:
-                for r in p.runs:
-                    r.font.bold = True
-                    r.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
-                    r.font.size = Pt(9)
-        for _, row in part.iterrows():
-            cells = table.add_row().cells
-            vals = [
-                str(row["_invoice"]),
-                str(row["q"]),
-                str(row["pn"]),
-                str(row["desc"]),
-                money_usd(float(row["sale"])),
-                money_usd(float(row["margin"])),
-            ]
-            for i, v in enumerate(vals):
-                cells[i].text = v
-                _docx_set_cell_shading(cells[i], "FFF3CD")
-                for p in cells[i].paragraphs:
-                    for r in p.runs:
-                        r.font.size = Pt(9)
-                        r.font.bold = True
-        doc.add_paragraph("")
+    h2 = doc.add_heading("Заказы в работе", level=2)
+    for run in h2.runs:
+        run.font.color.rgb = RGBColor(0x5A, 0x3A, 0x18)
+    _docx_add_kpi_para(
+        doc,
+        f"{fmt_int(int(open_df['_invoice'].nunique()) if not open_df.empty else 0)} зак. · "
+        f"сумма {money_usd(float(open_df['_sale'].sum()) if not open_df.empty else 0.0)}",
+    )
+    if not open_df.empty:
+        for key, title in (
+            (CAT_ROTABLE, "ROTABLE"),
+            (CAT_EXPENDABLE, "EXPENDABLE"),
+        ):
+            part = open_df[open_df["_bucket"] == key]
+            if part.empty:
+                continue
+            _docx_add_kpi_para(
+                doc,
+                f"{title}: {fmt_int(int(part['_invoice'].nunique()))} зак. · "
+                f"{money_usd(float(part['_sale'].sum()))}",
+            )
 
 
 def _docx_year_section(
@@ -814,6 +730,7 @@ def _docx_year_section(
     title: str,
     period: str,
     df: pd.DataFrame,
+    open_items: tuple[pd.DataFrame, date] | None = None,
 ) -> None:
     from docx.shared import RGBColor
 
@@ -831,7 +748,9 @@ def _docx_year_section(
     _docx_bucket_block(
         doc, "EXPENDABLE (+consumable)", df[df["_bucket"] == CAT_EXPENDABLE]
     )
-    _docx_large_deals(doc, df)
+    if open_items is not None:
+        full_df, as_of = open_items
+        _docx_open_items(doc, full_df, as_of)
 
 
 def render_docx_summary(b: pd.DataFrame, as_of: date, source_name: str, path: Path) -> None:
@@ -843,12 +762,6 @@ def render_docx_summary(b: pd.DataFrame, as_of: date, source_name: str, path: Pa
     cur = b[sales_mask(b, date(year, 1, 1), as_of)].copy()
     prev = b[sales_mask(b, date(prior, 1, 1), date(prior, 12, 31))].copy()
 
-    ex = b["_status"].map(excluded_status)
-    debtor = b[b["_w"].notna() & ~ex & (b["_bal"] > 0.5)]
-    open_df = b[b["_w"].isna() & ~ex].copy()
-    open_df = open_df[~open_df.apply(open_excluded_row, axis=1)]
-    open_df = open_df[open_df["_bucket"].isin([CAT_ROTABLE, CAT_EXPENDABLE])]
-
     doc = Document()
     style = doc.styles["Normal"]
     style.font.name = "Calibri"
@@ -859,35 +772,21 @@ def render_docx_summary(b: pd.DataFrame, as_of: date, source_name: str, path: Pa
         run.font.color.rgb = RGBColor(0x02, 0x2F, 0x40)
     doc.add_paragraph(f"Срез: {source_name}")
     doc.add_paragraph(f"На дату: {as_of.strftime('%d.%m.%Y')}")
-    doc.add_paragraph(
-        f"Крупные сделки подсвечены (≥ {money_usd(LARGE_DEAL_USD)} выручки по счёту)."
-    )
+    doc.add_paragraph("Итоги — по дате взятия в работу. В блоке 2026 в конце: ожидаем оплату и заказы в работе.")
 
     _docx_year_section(
         doc,
         title=f"{year} · с начала года",
         period=f"01.01.{year} → {as_of.strftime('%d.%m.%Y')}",
         df=cur,
+        open_items=(b, as_of),
     )
     _docx_year_section(
         doc,
         title=f"{prior} · полный год",
         period=f"01.01.{prior} → 31.12.{prior}",
         df=prev,
-    )
-
-    h = doc.add_heading("Открытые вопросы", level=1)
-    for run in h.runs:
-        run.font.color.rgb = RGBColor(0x02, 0x2F, 0x40)
-    _docx_add_kpi_para(
-        doc,
-        f"Дебиторка: {fmt_int(int(debtor['_invoice'].nunique()))} зак. · "
-        f"остаток {money_usd(float(debtor['_bal'].sum()) if not debtor.empty else 0.0)}",
-    )
-    _docx_add_kpi_para(
-        doc,
-        f"В работе: {fmt_int(int(open_df['_invoice'].nunique()))} зак. · "
-        f"сумма {money_usd(float(open_df['_sale'].sum()) if not open_df.empty else 0.0)}",
+        open_items=None,
     )
 
     path.parent.mkdir(parents=True, exist_ok=True)
