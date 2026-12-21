@@ -2,12 +2,12 @@
 """FASTAIR — Белавиа: итоги года + открытые вопросы (дебиторка / в работе).
 
 Источник: ТАЗ (лист ORDERS). Только для этого клиентского отчёта:
-  · YTD продажи — по дате взятия в работу Q;
-  · YTD отгрузки — по факту поставки W (как в еженедельных отчётах);
+  · Итоги года — только по дате взятия в работу Q (текущий YTD и прошлый полный год);
   · срок оплаты — среднее (дата оплаты клиентом − W), только ≥ 0;
-  · срок поставки STK — среднее W−Q, без lead-time заказов.
-  · Дебиторка: есть W, остаток к оплате клиентом > 0.
+  · срок поставки STK — среднее W−Q, без lead-time заказов;
+  · Дебиторка: есть W, остаток к оплате клиентом > 0;
   · В работе: нет W.
+Дополнительно пишет текстовую сводку главных показателей за 2 года.
 Еженедельные category-отчёты не меняем.
 """
 
@@ -32,7 +32,6 @@ from generate_completed_orders_report import (
     parse_date,
     parse_numeric,
     prepare,
-    report_mask,
 )
 
 CLIENT_RE = r"БЕЛАВИА|BELAVIA"
@@ -403,47 +402,17 @@ def render_ytd_section(
   </details>"""
 
 
-def render_prior_year_section(
-    *,
-    num: int,
-    year: int,
-    sales: pd.DataFrame,
-    ships: pd.DataFrame,
-    opened: bool = False,
-) -> str:
-    """Один доп. раздел: полный календарный год — продажи (Q) и отгрузки (W)."""
-    ks = kpi_block(sales)
-    kw = kpi_block(ships)
-    open_attr = " open" if opened else ""
-    return f"""
-  <details class="section"{open_attr}>
-    <summary class="section-h">
-      <span class="section-t">{num}. Итоги {year}</span>
-      <span class="section-m">продажи {fmt_int(ks['orders'])} зак. / {money_usd(ks['revenue'])} ·
-        отгрузки {fmt_int(kw['orders'])} зак. / {money_usd(kw['revenue'])}</span>
-    </summary>
-    <div class="section-b">
-      <h3>Продажи {year} · по дате взятия в работу</h3>
-      {render_ytd_body(sales, year, "_q")}
-      <h3>Отгрузки {year} · по дате отгрузки</h3>
-      {render_ytd_body(ships, year, "_w")}
-    </div>
-  </details>"""
-
-
 def render_html(b: pd.DataFrame, as_of: date, source_name: str) -> str:
     year = as_of.year
     start = date(year, 1, 1)
     sales = b[sales_mask(b, start, as_of)].copy()
-    ships = b[report_mask(b, start, as_of)].copy()
     k_sales = kpi_block(sales)
-    k_ships = kpi_block(ships)
 
     prior_year = year - 1
     prior_start = date(prior_year, 1, 1)
     prior_end = date(prior_year, 12, 31)
     prior_sales = b[sales_mask(b, prior_start, prior_end)].copy()
-    prior_ships = b[report_mask(b, prior_start, prior_end)].copy()
+    k_prior = kpi_block(prior_sales)
 
     logo_svg = """<svg class="brand-logo" role="img" aria-label="FastAir" xmlns="http://www.w3.org/2000/svg" width="150" height="23" viewBox="0 0 150 23" fill="none"> <path d="M134.16 22.6273V0H138.738V4.51685L143.241 0H149.999V4.51685H138.738V22.6273H134.16Z" fill="white"></path> <path d="M124.688 22.7342L124.688 9.15609L129.204 4.52539L129.204 22.7342H124.688Z" fill="white"></path> <path d="M129.203 4.58389L129.203 0L124.619 -2.00368e-07L124.619 1.32861L124.619 4.58389L129.203 4.58389Z" fill="#FE621D"></path> <path d="M49.4531 13.7454V5.81537L55.1628 0H72.1235V4.53724H53.9904V13.6184L58.5097 9.07448L66.6878 9.07448L72.1235 13.7454V16.8117L66.3177 22.6704L49.4531 22.6704V18.1332L67.5863 18.1332V13.5959L54.7927 13.5959L49.4531 13.7454Z" fill="white"></path> <path d="M0 22.6674L7.01839e-06 5.89362L5.78838 0H22.5652V4.51618H4.51619V13.5328L9.03438 9.03236H16.4395V13.5328H4.51619L4.51618 22.6674H0Z" fill="white"></path> <path d="M83.6417 4.51618H74.6094V0H83.6417V4.51618L88.1422 4.17781e-06L97.1745 0V4.51618H88.1422V22.6592H83.6417V4.51618Z" fill="white"></path> <path d="M111.006 22.6273H104.007L98.2188 16.7337L98.2188 5.89362L104.007 0H120.004L115.426 4.52546H120.004V22.6273H115.426V18.1545L111.006 22.6273ZM102.797 14.7743V18.1545H115.426V14.7743V7.89737V4.52546H102.797V7.89737V14.7743Z" fill="white"></path> <path d="M36.7206 22.6273H29.722L23.9336 16.7337L23.9336 5.89362L29.722 0H35.7208L41.1409 4.52546H45.7189V22.6273H41.1409V18.1545L36.7206 22.6273ZM28.5117 14.7743V18.1545H41.1409V14.7743V7.89737V4.52546H28.5117V7.89737V14.7743Z" fill="white"></path> </svg>"""
 
@@ -561,17 +530,16 @@ details.block .data th, details.block .data td {{ padding-left:12px; padding-rig
   <header class="hero">
     <div class="brand-row">{logo_svg}<span class="eyebrow">Client report</span></div>
     <h1>Белавиа</h1>
-    <p class="sub">Итоги {year} / {prior_year} и открытые вопросы · срез {html_escape(source_name)} · на {as_of.strftime('%d.%m.%Y')}</p>
+    <p class="sub">Итоги {year} / {prior_year} по дате взятия в работу · открытые вопросы · срез {html_escape(source_name)} · на {as_of.strftime('%d.%m.%Y')}</p>
     <div class="accent-bar"></div>
   </header>
 
   <div class="rules">
-    <strong>Продажи:</strong> по дате взятия в работу.
+    <strong>Итоги года:</strong> только по дате взятия в работу.
     Без статусов CANCEL / REFUND / SCRAP / LOST и без типа поставки «Гарантийная поставка».<br/>
-    <strong>Отгрузки:</strong> по фактической дате поставки (как в еженедельных отчётах).<br/>
     <strong>Срок поставки:</strong> среднее число дней от взятия в работу до отгрузки, только складские заказы (STK, без lead time).
     <strong>Срок оплаты:</strong> среднее число дней от отгрузки до оплаты клиентом; только уже оплаченные после отгрузки (≥&nbsp;0 дн.).<br/>
-    <strong>Итоги {prior_year}:</strong> полный календарный год (01.01–31.12), те же правила продаж и отгрузок.<br/>
+    <strong>Итоги {prior_year}:</strong> полный календарный год (01.01–31.12), по дате взятия в работу.<br/>
     <strong>Дебиторка:</strong> есть дата отгрузки и остаток к оплате клиентом &gt; 0.
     <strong>В работе:</strong> нет даты отгрузки; блоки ROTABLE / EXPENDABLE.
   </div>
@@ -588,25 +556,17 @@ details.block .data th, details.block .data td {{ padding-left:12px; padding-rig
 
   {render_ytd_section(
       num=2,
-      title=f"Отгрузки с начала {year}",
-      meta=f"по дате отгрузки · 01.01 → {as_of.strftime('%d.%m.%Y')} · срок оплаты {fmt_days(k_ships['pay_avg']) + ' дн.' if k_ships['pay_avg'] is not None else '—'}",
-      ytd=ships,
-      year=year,
-      date_col="_w",
-      opened=False,
-  )}
-
-  {render_prior_year_section(
-      num=3,
+      title=f"Итоги {prior_year}",
+      meta=f"по дате взятия в работу · 01.01–31.12.{prior_year} · {fmt_int(k_prior['orders'])} зак. / {money_usd(k_prior['revenue'])}",
+      ytd=prior_sales,
       year=prior_year,
-      sales=prior_sales,
-      ships=prior_ships,
+      date_col="_q",
       opened=False,
   )}
 
   <details class="section" open>
     <summary class="section-h">
-      <span class="section-t">4. Дебиторка</span>
+      <span class="section-t">3. Дебиторка</span>
       <span class="section-m">отгружено, остаток к оплате клиентом, $</span>
     </summary>
     <div class="section-b">
@@ -616,7 +576,7 @@ details.block .data th, details.block .data td {{ padding-left:12px; padding-rig
 
   <details class="section" open>
     <summary class="section-h">
-      <span class="section-t">5. Заказы в работе</span>
+      <span class="section-t">4. Заказы в работе</span>
       <span class="section-m">без даты отгрузки · ROTABLE / EXPENDABLE · $</span>
     </summary>
     <div class="section-b">
@@ -624,14 +584,88 @@ details.block .data th, details.block .data td {{ padding-left:12px; padding-rig
     </div>
   </details>
 
-  <p class="foot">Источник: {html_escape(source_name)}. Еженедельные отчёты выполненных заказов по-прежнему считаются только по дате отгрузки.</p>
+  <p class="foot">Источник: {html_escape(source_name)}. Итоги в этом отчёте — по дате взятия в работу.</p>
 </div>
 </body>
 </html>
 """
 
 
-def generate(taz: Path, out: Path) -> dict:
+def _year_block_text(title: str, period: str, df: pd.DataFrame, k: dict) -> str:
+    rot = df[df["_bucket"] == CAT_ROTABLE]
+    exp = df[df["_bucket"] == CAT_EXPENDABLE]
+    kr, ke = kpi_block(rot), kpi_block(exp)
+    mp = f"{k['margin_pct']:.1f}%" if k["margin_pct"] is not None else "—"
+    lead = f"{fmt_days(k['lead_avg'])} дн." if k["lead_avg"] is not None else "—"
+    pay = f"{fmt_days(k['pay_avg'])} дн." if k["pay_avg"] is not None else "—"
+    lines = [
+        title,
+        f"Период: {period}",
+        f"Заказы: {fmt_int(k['orders'])}",
+        f"Выручка: {money_usd(k['revenue'])}",
+        f"Маржа: {money_usd(k['margin'])} ({mp})",
+        f"Срок поставки (STK): {lead}",
+        f"Срок оплаты: {pay}",
+        (
+            f"ROTABLE: {fmt_int(kr['orders'])} зак. · {money_usd(kr['revenue'])} · "
+            f"маржа {money_usd(kr['margin'])}"
+        ),
+        (
+            f"EXPENDABLE: {fmt_int(ke['orders'])} зак. · {money_usd(ke['revenue'])} · "
+            f"маржа {money_usd(ke['margin'])}"
+        ),
+    ]
+    return "\n".join(lines)
+
+
+def render_text_summary(b: pd.DataFrame, as_of: date, source_name: str) -> str:
+    year = as_of.year
+    prior = year - 1
+    cur = b[sales_mask(b, date(year, 1, 1), as_of)].copy()
+    prev = b[sales_mask(b, date(prior, 1, 1), date(prior, 12, 31))].copy()
+    kc, kp = kpi_block(cur), kpi_block(prev)
+
+    ex = b["_status"].map(excluded_status)
+    debtor = b[b["_w"].notna() & ~ex & (b["_bal"] > 0.5)]
+    open_df = b[b["_w"].isna() & ~ex].copy()
+    open_df = open_df[~open_df.apply(open_excluded_row, axis=1)]
+    open_df = open_df[open_df["_bucket"].isin([CAT_ROTABLE, CAT_EXPENDABLE])]
+
+    parts = [
+        "FASTAIR — Белавиа · текстовая сводка",
+        f"Срез: {source_name}",
+        f"На дату: {as_of.strftime('%d.%m.%Y')}",
+        "Ось итогов: дата взятия в работу",
+        "",
+        _year_block_text(
+            f"=== {year} (с начала года) ===",
+            f"01.01.{year} → {as_of.strftime('%d.%m.%Y')}",
+            cur,
+            kc,
+        ),
+        "",
+        _year_block_text(
+            f"=== {prior} (полный год) ===",
+            f"01.01.{prior} → 31.12.{prior}",
+            prev,
+            kp,
+        ),
+        "",
+        "=== Открытые вопросы ===",
+        (
+            f"Дебиторка: {fmt_int(int(debtor['_invoice'].nunique()))} зак. · "
+            f"остаток {money_usd(float(debtor['_bal'].sum()))}"
+        ),
+        (
+            f"В работе: {fmt_int(int(open_df['_invoice'].nunique()))} зак. · "
+            f"сумма {money_usd(float(open_df['_sale'].sum()))}"
+        ),
+        "",
+    ]
+    return "\n".join(parts)
+
+
+def generate(taz: Path, out: Path, text_out: Path | None = None) -> dict:
     as_of = infer_taz_end(taz)
     raw = load_taz(taz)
     b = filter_belavia(prepare(raw))
@@ -639,29 +673,30 @@ def generate(taz: Path, out: Path) -> dict:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html, encoding="utf-8")
 
+    if text_out is None:
+        text_out = out.with_name(out.stem + "_summary.txt")
+    text = render_text_summary(b, as_of, taz.name)
+    text_out.write_text(text, encoding="utf-8")
+
     year = as_of.year
     start = date(year, 1, 1)
     sales = b[sales_mask(b, start, as_of)]
-    ships = b[report_mask(b, start, as_of)]
     ks = kpi_block(sales)
-    kw = kpi_block(ships)
     prior = year - 1
     ps = kpi_block(b[sales_mask(b, date(prior, 1, 1), date(prior, 12, 31))])
-    pw = kpi_block(b[report_mask(b, date(prior, 1, 1), date(prior, 12, 31))])
     ex = b["_status"].map(excluded_status)
     debtor_n = int((b["_w"].notna() & ~ex & (b["_bal"] > 0.5)).sum())
     open_n = int((b["_w"].isna() & ~ex).sum())
     print(
         f"as_of={as_of} belavia_rows={len(b)} "
         f"sales_q={ks['orders']}/{as_money(ks['revenue'])} "
-        f"ships_w={kw['orders']}/{as_money(kw['revenue'])} "
         f"{prior}_sales={ps['orders']}/{as_money(ps['revenue'])} "
-        f"{prior}_ships={pw['orders']}/{as_money(pw['revenue'])} "
-        f"pay_avg={kw['pay_avg']} n={kw['pay_n']} "
+        f"pay_avg={ks['pay_avg']} n={ks['pay_n']} "
         f"debtor_lines={debtor_n} open_lines={open_n}"
     )
     print(f"wrote {out}")
-    return {"sales": ks, "ships": kw}
+    print(f"wrote {text_out}")
+    return {"sales": ks, "prior": ps}
 
 
 def main() -> None:
@@ -669,15 +704,20 @@ def main() -> None:
     parser.add_argument(
         "--taz",
         type=Path,
-        default=Path("/tmp/taz_history/ТАЗ 18.12.2026.xlsx"),
+        default=Path("/tmp/taz_history/ТАЗ 21.12.2026.xlsx"),
     )
     parser.add_argument(
         "--out",
         type=Path,
-        default=Path("output/belavia_year_open_1812.html"),
+        default=Path("output/belavia_year_open_2112.html"),
+    )
+    parser.add_argument(
+        "--text-out",
+        type=Path,
+        default=Path("output/belavia_summary_2025_2026_2112.txt"),
     )
     args = parser.parse_args()
-    generate(args.taz, args.out)
+    generate(args.taz, args.out, args.text_out)
 
 
 if __name__ == "__main__":
