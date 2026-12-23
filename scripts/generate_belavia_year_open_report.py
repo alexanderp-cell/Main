@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""FASTAIR — Белавиа: итоги года + открытые вопросы (дебиторка / в работе).
+"""FASTAIR — клиентская сводка: итоги года + открытые вопросы (дебиторка / в работе).
 
+Клиенты: Белавиа (по умолчанию) и UTG (`--client utg`).
 Источник: ТАЗ (лист ORDERS). Только для этого клиентского отчёта:
   · Итоги года — только по дате взятия в работу Q (текущий YTD и прошлый полный год);
   · срок оплаты — среднее (дата оплаты клиентом − W), только ≥ 0;
   · срок поставки STK — среднее W−Q, без lead-time заказов;
   · Ожидаем оплату: есть W, остаток к оплате клиентом > 0;
   · Заказы в работе: нет W.
-Дополнительно пишет текстовую сводку главных показателей за 2 года.
+Дополнительно пишет текстовую сводку и Word (2025 | 2026 на одной странице).
 Еженедельные category-отчёты не меняем.
 """
 
@@ -35,6 +36,10 @@ from generate_completed_orders_report import (
 )
 
 CLIENT_RE = r"БЕЛАВИА|BELAVIA"
+CLIENT_TITLE = "Белавиа"
+CLIENT_SCOPE = ""
+# UTG в ТАЗ: заказчик «UTG» и «Компонентс (UTG)». «Utair» — отдельное имя, сюда не входит.
+UTG_RE = r"UTG"
 COL_BAL = "Остаток к оплате клиентом, USD"
 COL_PAY_TYPE = "Тип оплаты"
 COL_PAY_FINAL = "Дата оплаты Клиентом\n\nЗавершающий платеж"
@@ -144,8 +149,8 @@ def kpi_block(df: pd.DataFrame) -> dict:
     }
 
 
-def filter_belavia(df: pd.DataFrame) -> pd.DataFrame:
-    out = df[df["_client"].str.upper().str.contains(CLIENT_RE, regex=True)].copy()
+def filter_client(df: pd.DataFrame, client_re: str = CLIENT_RE) -> pd.DataFrame:
+    out = df[df["_client"].str.upper().str.contains(client_re, regex=True)].copy()
     out["_bal"] = (
         out[COL_BAL].map(parse_numeric) if COL_BAL in out.columns else 0.0
     )
@@ -402,7 +407,13 @@ def render_ytd_section(
   </details>"""
 
 
-def render_html(b: pd.DataFrame, as_of: date, source_name: str) -> str:
+def render_html(
+    b: pd.DataFrame,
+    as_of: date,
+    source_name: str,
+    client_title: str = CLIENT_TITLE,
+    scope_note: str = CLIENT_SCOPE,
+) -> str:
     year = as_of.year
     start = date(year, 1, 1)
     sales = b[sales_mask(b, start, as_of)].copy()
@@ -421,7 +432,7 @@ def render_html(b: pd.DataFrame, as_of: date, source_name: str) -> str:
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>FastAir — Белавиа · год и открытые вопросы</title>
+<title>FastAir — {html_escape(client_title)} · год и открытые вопросы</title>
 <style>
 @font-face {{
   font-family:'Steppe';
@@ -529,7 +540,7 @@ details.block .data th, details.block .data td {{ padding-left:12px; padding-rig
 <div class="wrap">
   <header class="hero">
     <div class="brand-row">{logo_svg}<span class="eyebrow">Client report</span></div>
-    <h1>Белавиа</h1>
+    <h1>{html_escape(client_title)}</h1>
     <p class="sub">Итоги {year} / {prior_year} по дате взятия в работу · открытые вопросы · срез {html_escape(source_name)} · на {as_of.strftime('%d.%m.%Y')}</p>
     <div class="accent-bar"></div>
   </header>
@@ -542,6 +553,7 @@ details.block .data th, details.block .data td {{ padding-left:12px; padding-rig
     <strong>Итоги {prior_year}:</strong> полный календарный год (01.01–31.12), по дате взятия в работу.<br/>
     <strong>Ожидаем оплату:</strong> есть дата отгрузки и остаток к оплате клиентом &gt; 0.
     <strong>Заказы в работе:</strong> нет даты отгрузки; блоки ROTABLE / EXPENDABLE.
+    {("<br/>" + html_escape(scope_note)) if scope_note else ""}
   </div>
 
   <details class="section" open>
@@ -602,7 +614,12 @@ def _year_block_text(title: str, period: str, df: pd.DataFrame, k: dict) -> str:
     return "\n".join(lines)
 
 
-def render_text_summary(b: pd.DataFrame, as_of: date, source_name: str) -> str:
+def render_text_summary(
+    b: pd.DataFrame,
+    as_of: date,
+    source_name: str,
+    client_title: str = CLIENT_TITLE,
+) -> str:
     year = as_of.year
     prior = year - 1
     cur = b[sales_mask(b, date(year, 1, 1), as_of)].copy()
@@ -616,7 +633,7 @@ def render_text_summary(b: pd.DataFrame, as_of: date, source_name: str) -> str:
     open_df = open_df[open_df["_bucket"].isin([CAT_ROTABLE, CAT_EXPENDABLE])]
 
     parts = [
-        "FASTAIR — Белавиа · текстовая сводка",
+        f"FASTAIR — {client_title} · текстовая сводка",
         f"Срез: {source_name}",
         f"На дату: {as_of.strftime('%d.%m.%Y')}",
         "Ось итогов: дата взятия в работу",
@@ -790,7 +807,13 @@ def _fill_year_cell(
     v_align.set(qn("w:val"), "top")
 
 
-def render_docx_summary(b: pd.DataFrame, as_of: date, source_name: str, path: Path) -> None:
+def render_docx_summary(
+    b: pd.DataFrame,
+    as_of: date,
+    source_name: str,
+    path: Path,
+    client_title: str = CLIENT_TITLE,
+) -> None:
     """Одна страница: 2025 | 2026 столбцами (контент как в ручной правке)."""
     from docx import Document
     from docx.shared import Pt, RGBColor, Cm
@@ -818,7 +841,7 @@ def render_docx_summary(b: pd.DataFrame, as_of: date, source_name: str, path: Pa
 
     title = doc.add_paragraph()
     title.paragraph_format.space_after = Pt(6)
-    run = title.add_run("FASTAIR — Белавиа · сводка")
+    run = title.add_run(f"FASTAIR — {client_title} · сводка")
     run.bold = True
     run.font.size = Pt(16)
     run.font.color.rgb = RGBColor(0x02, 0x2F, 0x40)
@@ -882,22 +905,30 @@ def generate(
     out: Path,
     text_out: Path | None = None,
     docx_out: Path | None = None,
+    *,
+    client_re: str = CLIENT_RE,
+    client_title: str = CLIENT_TITLE,
+    scope_note: str = CLIENT_SCOPE,
+    open_exclude: tuple[str, ...] | None = None,
 ) -> dict:
+    global OPEN_EXCLUDE_DESC
+    if open_exclude is not None:
+        OPEN_EXCLUDE_DESC = open_exclude
     as_of = infer_taz_end(taz)
     raw = load_taz(taz)
-    b = filter_belavia(prepare(raw))
-    html = render_html(b, as_of, taz.name)
+    b = filter_client(prepare(raw), client_re)
+    html = render_html(b, as_of, taz.name, client_title, scope_note)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html, encoding="utf-8")
 
     if text_out is None:
         text_out = out.with_name(out.stem + "_summary.txt")
-    text = render_text_summary(b, as_of, taz.name)
+    text = render_text_summary(b, as_of, taz.name, client_title)
     text_out.write_text(text, encoding="utf-8")
 
     if docx_out is None:
         docx_out = out.with_name("belavia_summary_2025_2026_2112.docx")
-    render_docx_summary(b, as_of, taz.name, docx_out)
+    render_docx_summary(b, as_of, taz.name, docx_out, client_title)
 
     year = as_of.year
     start = date(year, 1, 1)
@@ -909,7 +940,7 @@ def generate(
     debtor_n = int((b["_w"].notna() & ~ex & (b["_bal"] > 0.5)).sum())
     open_n = int((b["_w"].isna() & ~ex).sum())
     print(
-        f"as_of={as_of} belavia_rows={len(b)} "
+        f"as_of={as_of} client={client_title} rows={len(b)} "
         f"sales_q={ks['orders']}/{as_money(ks['revenue'])} "
         f"{prior}_sales={ps['orders']}/{as_money(ps['revenue'])} "
         f"pay_avg={ks['pay_avg']} n={ks['pay_n']} "
@@ -921,30 +952,51 @@ def generate(
     return {"sales": ks, "prior": ps}
 
 
+CLIENTS = {
+    "belavia": {
+        "re": CLIENT_RE,
+        "title": "Белавиа",
+        "scope": "",
+        "open_exclude": OPEN_EXCLUDE_DESC,
+        "out": Path("output/belavia_year_open_2112.html"),
+        "text": Path("output/belavia_summary_2025_2026_2112.txt"),
+        "docx": Path("output/belavia_summary_2025_2026_2112.docx"),
+    },
+    "utg": {
+        "re": UTG_RE,
+        "title": "UTG",
+        "scope": "В сводку входят заказчики ТАЗ «UTG» и «Компонентс (UTG)».",
+        "open_exclude": (),
+        "out": Path("output/utg_year_open_2112.html"),
+        "text": Path("output/utg_summary_2025_2026_2112.txt"),
+        "docx": Path("output/utg_summary_2025_2026_2112.docx"),
+    },
+}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--client", choices=sorted(CLIENTS), default="belavia")
     parser.add_argument(
         "--taz",
         type=Path,
         default=Path("/tmp/taz_history/ТАЗ 21.12.2026.xlsx"),
     )
-    parser.add_argument(
-        "--out",
-        type=Path,
-        default=Path("output/belavia_year_open_2112.html"),
-    )
-    parser.add_argument(
-        "--text-out",
-        type=Path,
-        default=Path("output/belavia_summary_2025_2026_2112.txt"),
-    )
-    parser.add_argument(
-        "--docx-out",
-        type=Path,
-        default=Path("output/belavia_summary_2025_2026_2112.docx"),
-    )
+    parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument("--text-out", type=Path, default=None)
+    parser.add_argument("--docx-out", type=Path, default=None)
     args = parser.parse_args()
-    generate(args.taz, args.out, args.text_out, args.docx_out)
+    spec = CLIENTS[args.client]
+    generate(
+        args.taz,
+        args.out or spec["out"],
+        args.text_out or spec["text"],
+        args.docx_out or spec["docx"],
+        client_re=spec["re"],
+        client_title=spec["title"],
+        scope_note=spec["scope"],
+        open_exclude=spec["open_exclude"],
+    )
 
 
 if __name__ == "__main__":
